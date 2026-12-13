@@ -155,6 +155,9 @@ function buildHouse(
     // 两根门垛卡住 2.6 的门洞
     box(0.4, gateH, 0.46, brick, -(GATE_W / 2 + 0.2), gateH / 2, gateZ)
     box(0.4, gateH, 0.46, brick, GATE_W / 2 + 0.2, gateH / 2, gateZ)
+    // 门洞上方补一段砖：院墙比门楼矮，这里不留死缝，
+    // 否则仰头能穿过屋顶背面看到院子（背面被剔除，会露出一道亮缝）
+    box(GATE_W, gateH - wallH, WALL_T, brick, 0, wallH + (gateH - wallH) / 2, gateZ)
     // 小额枋：门洞上方一条木色梁，给洞口压出阴影，门楼才「有体积」
     box(GATE_W + 0.9, 0.24, 0.3, wood, 0, gateH - 0.16, gateZ)
     // 小坡顶（脊沿 X，也就是顺着街面）
