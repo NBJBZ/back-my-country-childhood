@@ -28,7 +28,7 @@ export const VILLAGE = {
     { x: -46, z: 40, side: -1 },
     { x: 24, z: 18, side: 1 },
     { x: 24, z: 40, side: 1 },
-    { x: 24, z: 70, side: 1 },
+    { x: 24, z: 88, side: 1 },
     { x: 46, z: 40, side: 1 },
   ],
 

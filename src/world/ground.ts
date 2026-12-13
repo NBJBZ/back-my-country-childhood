@@ -54,7 +54,9 @@ export function buildGround(): THREE.Group {
 
   // ---- 东西巷子 ----
   for (const z of VILLAGE.lanes) {
-    g.add(strip(132, 3, MAT.path, 0.005, 0, z))
+    // 南边那条巷子到水坑边就断了，不然会横穿水面
+    const isSouth = z > 40
+    g.add(strip(isSouth ? 106 : 132, 3, MAT.path, 0.005, isSouth ? 13 : 0, z))
   }
 
   // ---- 田：先只用颜色区分，季节系统进来之后再换作物 ----
