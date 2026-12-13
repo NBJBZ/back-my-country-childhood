@@ -14,6 +14,7 @@ import { playMarbles } from './game/minigames/marbles'
 import { createNpcs } from './game/npc'
 import { buildGround } from './world/ground'
 import { buildSchool } from './world/school'
+import { buildVillage } from './world/village'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
@@ -152,8 +153,17 @@ scene.add(ground)
 const school = buildSchool()
 scene.add(school.group)
 
+const village = buildVillage()
+scene.add(village.group)
+
+// 远处的人家按距离隐藏，省 draw call
+const houseGroups: THREE.Object3D[] = []
+village.group.traverse((o) => {
+  if (o.name.startsWith('house-')) houseGroups.push(o)
+})
+
 // 玩家要同时被院子和道具挡住
-const colliders = courtyard.colliders.concat(props.colliders, school.colliders)
+const colliders = courtyard.colliders.concat(props.colliders, school.colliders, village.colliders)
 
 /** 整个村子的活动范围 */
 const WORLD_BOUNDS = { minX: -175, maxX: 175, minZ: -155, maxZ: 145 }
@@ -339,14 +349,35 @@ interaction.addAll([
   {
     id: 'front-door',
     position: V(0, 1.0, -3.9),
-    radius: 1.5,
-    label: () => '推门进屋',
+    radius: 1.6,
+    label: () => {
+      const h = gameClock.hourFloat
+      return h >= 20.5 || h < 5 ? '回屋睡觉' : '推门进屋'
+    },
     onInteract: () => {
-      player.playAction('point', 0.9)
-      after(200, () => {
-        say('门轴吱呀一声。屋里暗，能看见炕沿和挂着的蚊帐。')
-        state.note('进了屋')
-      })
+      const h = gameClock.hourFloat
+      if (h >= 20.5 || h < 5) {
+        // 睡觉：一天结束，跳到第二天早上
+        player.playAction('lie', 1.2, true)
+        after(1300, () => {
+          const done = state.deeds.length
+            ? `今天：${state.deeds.slice(0, 3).join('、')}。`
+            : '今天什么也没干，就过去了。'
+          gameClock.sleepTo(6, 20)
+          state.stamina = 100
+          state.hunger = Math.min(70, state.hunger + 18)
+          state.thirst = Math.min(70, state.thirst + 18)
+          state.resetDay()
+          player.stopAction()
+          say(`第 ${gameClock.day} 天。${done}`)
+        })
+      } else {
+        player.playAction('point', 0.9)
+        after(200, () => {
+          say('门轴吱呀一声。屋里暗，能看见炕沿和挂着的蚊帐。')
+          state.note('进了屋')
+        })
+      }
     },
   },
   {
@@ -657,6 +688,16 @@ function tick() {
   player.update(dt, input, camState.yaw, colliders, WORLD_BOUNDS)
   creatures.update(dt, elapsed)
   npcs.update(dt, player.position)
+
+  // 远处的人家藏起来
+  const px = player.root.position.x
+  const pz = player.root.position.z
+  for (let i = 0; i < houseGroups.length; i++) {
+    const h = houseGroups[i]
+    const hx = (h.userData.cx as number) ?? 0
+    const hz = (h.userData.cz as number) ?? 0
+    h.visible = (hx - px) * (hx - px) + (hz - pz) * (hz - pz) < 160 * 160
+  }
   modalOpen = marblesOpen || npcs.dialogue.isOpen
 
   // 时间只在玩家行动时流逝——发呆的时候钟不走
