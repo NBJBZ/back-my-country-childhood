@@ -15,14 +15,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import {
-  makeBrickMaps,
-  makeDirtMaps,
-  makeRoofMaps,
-  makeWoodMaps,
-  makePlasterMaps,
-  type SurfaceMaps,
-} from './textures'
+import { getMaterials } from './materials'
 
 export interface BoxCollider {
   minX: number
@@ -124,49 +117,20 @@ export function buildCourtyard(): CourtyardResult {
   const colliders: BoxCollider[] = []
 
   // ---- 材质（全部共享，靠 UV 控制尺度，这样才能合批）----
-  // ---- 材质（PBR + 法线贴图，靠 scene.environment 拿环境光）----
-  const brickMaps = makeBrickMaps()
-  const dirtMaps = makeDirtMaps()
-  const roofMaps = makeRoofMaps()
-  const woodMaps = makeWoodMaps()
-  const plasterMaps = makePlasterMaps()
-
-  const surface = (maps: SurfaceMaps, roughness: number, normalStrength: number) =>
-    new THREE.MeshStandardMaterial({
-      map: maps.map,
-      normalMap: maps.normalMap,
-      normalScale: new THREE.Vector2(normalStrength, normalStrength),
-      roughness,
-      metalness: 0,
-    })
-
-  const brickMat = surface(brickMaps, 0.92, 0.9)
-  const dirtMat = surface(dirtMaps, 1.0, 0.45)
-  const roofMat = surface(roofMaps, 0.86, 1.0)
-  const woodMat = surface(woodMaps, 0.78, 0.75)
-  const plasterMat = surface(plasterMaps, 0.95, 0.4)
-
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa8a094, roughness: 0.9, metalness: 0 })
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x332b22, roughness: 0.85, metalness: 0 })
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x7c807a, roughness: 0.55, metalness: 0.65 })
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x6f8a42, roughness: 0.95, metalness: 0 })
-  const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x819a4d, roughness: 0.95, metalness: 0 })
-  // 窗玻璃：粗糙度很低，会把天空反射进来——这一条比任何贴图都更能让人相信「那是窗户」
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x3a4750,
-    roughness: 0.12,
-    metalness: 0.25,
-    envMapIntensity: 2.0,
-  })
-  // 院子里的砖路：被踩了一夏天，比墙上的砖暗、旧
-  const pathMat = new THREE.MeshStandardMaterial({
-    map: brickMaps.map,
-    normalMap: brickMaps.normalMap,
-    normalScale: new THREE.Vector2(0.5, 0.5),
-    color: 0xa89888,
-    roughness: 0.97,
-    metalness: 0,
-  })
+  // ---- 材质：全部来自统一材质库，和道具、植被、动物共用 ----
+  const MAT = getMaterials()
+  const brickMat = MAT.brick
+  const dirtMat = MAT.dirt
+  const roofMat = MAT.roof
+  const woodMat = MAT.wood
+  const plasterMat = MAT.plaster
+  const stoneMat = MAT.stone
+  const darkMat = MAT.dark
+  const metalMat = MAT.metal
+  const leafMat = MAT.leaf
+  const leafMat2 = MAT.leaf2
+  const glassMat = MAT.glass
+  const pathMat = MAT.path
 
   // ---- 地面 ----
   {
@@ -440,54 +404,6 @@ export function buildCourtyard(): CourtyardResult {
     // 晾着的两件衣服
     batcher.add(new THREE.BoxGeometry(0.55, 0.7, 0.03), leafMat2, M(ax + 1.4, 1.55, z))
     batcher.add(new THREE.BoxGeometry(0.42, 0.55, 0.03), plasterMat, M(ax + 2.5, 1.6, z))
-  }
-
-  // ---- 院角的草（一簇几根，往外斜着长）----
-  {
-    const rand = mulberry(31)
-    for (let i = 0; i < 38; i++) {
-      const cx = (rand() - 0.5) * 19
-      const cz = (rand() - 0.5) * 19
-      const blades = 3 + Math.floor(rand() * 3)
-      for (let b = 0; b < blades; b++) {
-        const h = 0.13 + rand() * 0.24
-        const ox = (rand() - 0.5) * 0.18
-        const oz = (rand() - 0.5) * 0.18
-        const tilt = 0.22 + rand() * 0.45
-        const dir = rand() * Math.PI * 2
-        const m = new THREE.Matrix4()
-          .makeRotationZ(Math.cos(dir) * tilt)
-          .premultiply(new THREE.Matrix4().makeRotationX(Math.sin(dir) * tilt))
-          .premultiply(M(cx + ox, h / 2 - 0.01, cz + oz))
-        batcher.add(new THREE.ConeGeometry(0.009, h, 3), leafMat, m)
-      }
-    }
-  }
-
-  // ---- 墙根的杂草带（真实院子里最会长草的地方）----
-  {
-    const rand = mulberry(93)
-    const addWeed = (x: number, z: number) => {
-      const blades = 3 + Math.floor(rand() * 4)
-      for (let b = 0; b < blades; b++) {
-        const h = 0.15 + rand() * 0.3
-        const ox = (rand() - 0.5) * 0.24
-        const oz = (rand() - 0.5) * 0.24
-        const tilt = 0.14 + rand() * 0.5
-        const dir = rand() * Math.PI * 2
-        const m = new THREE.Matrix4()
-          .makeRotationZ(Math.cos(dir) * tilt)
-          .premultiply(new THREE.Matrix4().makeRotationX(Math.sin(dir) * tilt))
-          .premultiply(M(x + ox, h / 2 - 0.01, z + oz))
-        batcher.add(new THREE.ConeGeometry(0.01, h, 3), rand() > 0.5 ? leafMat : leafMat2, m)
-      }
-    }
-    for (let x = -X + 0.7; x < X - 0.7; x += 1.2 + rand() * 0.9) addWeed(x, -Z + 0.45)
-    for (let x = -X + 0.7; x < X - 0.7; x += 1.2 + rand() * 0.9) {
-      if (Math.abs(x) > 2.3) addWeed(x, Z - 0.45)
-    }
-    for (let z = -Z + 0.7; z < Z - 0.7; z += 1.2 + rand() * 0.9) addWeed(X - 0.45, z)
-    for (let z = -Z + 0.7; z < Z - 0.7; z += 1.2 + rand() * 0.9) addWeed(-X + 0.45, z)
   }
 
   // ---- 散落的碎石和土块 ----

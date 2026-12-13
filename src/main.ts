@@ -3,12 +3,32 @@ import { buildCourtyard } from './world/courtyard'
 import { makeSkyTexture } from './world/textures'
 import { Player, type InputState } from './player'
 import { WatercolorRenderer } from './postfx'
+import { timeUniform } from './world/materials'
+import { buildVegetation } from './world/vegetation'
+import { buildProps } from './world/props'
+import { buildCreatures } from './world/creatures'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
 const hint = document.getElementById('hint')!
 const stats = document.getElementById('stats')!
 const loading = document.getElementById('loading')!
+
+// 开发期把运行错误直接显示在画面上，headless 截图才看得到
+function showError(msg: string) {
+  if (!hint) return
+  hint.textContent = msg.slice(0, 600)
+  hint.style.cssText =
+    'position:fixed;left:12px;top:12px;right:12px;transform:none;font-size:10px;line-height:1.45;padding:10px;border-radius:6px;letter-spacing:0;opacity:1;white-space:pre-wrap;font-family:monospace;z-index:99;'
+  hint.classList.add('show')
+}
+window.addEventListener('error', (e) => showError('ERR: ' + e.message))
+window.addEventListener('unhandledrejection', (e) => showError('REJ: ' + String(e.reason)))
+const origConsoleError = console.error.bind(console)
+console.error = (...args: unknown[]) => {
+  showError('CERR: ' + args.map(String).join(' '))
+  origConsoleError(...args)
+}
 
 // ---------------------------------------------------------------- 渲染器
 const renderer = new THREE.WebGLRenderer({
@@ -40,16 +60,16 @@ const pmrem = new THREE.PMREMGenerator(renderer)
 pmrem.compileEquirectangularShader()
 const envTarget = pmrem.fromEquirectangular(skyTex)
 scene.environment = envTarget.texture
-scene.environmentIntensity = 0.52
+scene.environmentIntensity = 0.4
 pmrem.dispose()
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 220)
 
 // 光：下午四点的斜光。天光由 IBL 负责，这里只要一盏太阳和一盏很弱的补光。
-const hemi = new THREE.HemisphereLight(0xcfe4f2, 0xb8a688, 0.22)
+const hemi = new THREE.HemisphereLight(0xcfe4f2, 0xb8a688, 0.16)
 scene.add(hemi)
 
-const sun = new THREE.DirectionalLight(0xffe3b4, 3.3)
+const sun = new THREE.DirectionalLight(0xffe0ab, 4.3)
 sun.position.set(-17, 11, 14)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
@@ -66,13 +86,60 @@ sun.shadow.blurSamples = 10
 scene.add(sun)
 
 // 一点点补光，让背光面不至于死黑
-const fill = new THREE.DirectionalLight(0xc4d6e4, 0.35)
+const fill = new THREE.DirectionalLight(0xc4d6e4, 0.16)
 fill.position.set(13, 7, -15)
 scene.add(fill)
+
+// ---------------------------------------------------------------- 太阳
+const sunDir = sun.position.clone().normalize()
+
+function makeSunGlowTexture(): THREE.CanvasTexture {
+  const S = 256
+  const c = document.createElement('canvas')
+  c.width = S
+  c.height = S
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+  g.addColorStop(0.0, 'rgba(255, 252, 240, 1)')
+  g.addColorStop(0.09, 'rgba(255, 244, 208, 0.96)')
+  g.addColorStop(0.22, 'rgba(255, 226, 170, 0.42)')
+  g.addColorStop(0.48, 'rgba(255, 206, 148, 0.12)')
+  g.addColorStop(1.0, 'rgba(255, 196, 140, 0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, S, S)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+const sunSprite = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: makeSunGlowTexture(),
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.9,
+  }),
+)
+sunSprite.scale.set(52, 52, 1)
+scene.add(sunSprite)
 
 // ---------------------------------------------------------------- 世界
 const courtyard = buildCourtyard()
 scene.add(courtyard.root)
+
+// 院子里的生活：道具、植被、动物
+const props = buildProps()
+scene.add(props.group)
+
+const vegetation = buildVegetation()
+scene.add(vegetation)
+
+const creatures = buildCreatures()
+scene.add(creatures.group)
+
+// 玩家要同时被院子和道具挡住
+const colliders = courtyard.colliders.concat(props.colliders)
 
 const player = new Player()
 player.setPosition(0, 6.2, Math.PI)
@@ -124,6 +191,19 @@ function updateCamera(dt: number, snap = false) {
 
   camera.position.copy(camState.current)
   camera.lookAt(camState.target)
+}
+
+/** 太阳的屏幕位置，喂给体积光 */
+const sunScreenPoint = new THREE.Vector3()
+function updateSun() {
+  sunSprite.position.copy(camera.position).addScaledVector(sunDir, 130)
+  camera.updateMatrixWorld()
+  sunScreenPoint
+    .copy(camera.position)
+    .addScaledVector(sunDir, 120)
+    .project(camera)
+  const inFront = sunScreenPoint.z > -1 && sunScreenPoint.z < 1
+  fx.setSun(sunScreenPoint.x * 0.5 + 0.5, sunScreenPoint.y * 0.5 + 0.5, inFront)
 }
 
 function raycastDistance(
@@ -237,11 +317,14 @@ function tick() {
   const dt = Math.min(raw, 0.05)
   elapsed += dt
 
+  timeUniform.value = elapsed
   readInput()
-  player.update(dt, input, camState.yaw, courtyard.colliders, courtyard.bounds)
+  player.update(dt, input, camState.yaw, colliders, courtyard.bounds)
+  creatures.update(dt, elapsed)
   updateCamera(dt)
+  updateSun()
   renderer.info.reset()
-  fx.render(renderer, scene, camera, elapsed)
+  fx.render()
 
   // 帧率与自适应降采样
   frames++
@@ -290,7 +373,8 @@ function boot() {
   applySize()
   updateCamera(0.016, true)
   // 先渲一帧，避免第一帧是黑的
-  fx.render(renderer, scene, camera, 0)
+  updateSun()
+  fx.render()
   loading.classList.add('done')
   hud.classList.add('show')
   hint.classList.add('show')

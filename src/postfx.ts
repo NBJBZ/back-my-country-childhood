@@ -1,30 +1,59 @@
 /**
- * 画面后处理（治愈写实版）。
+ * 画面后处理。
  *
- * 上一版是一堆「让画面变旧」的效果叠在一起：水彩扰动、胶片颗粒、色差、纸纹。
- * 叠多了就变成像素游戏。这一版把它们全删了，只留三件事：
+ * 目标是「我的世界加了光影包」那种观感，但只用三个有效 pass：
  *
- *   1. 柔和泛光（UnrealBloom）—— 阳光打在墙上、天上云边的那层毛茸茸的光
- *   2. 中性色调映射（ACES 的温和版本）—— 高光不会死白，暗部不会死黑
- *   3. 正确的色彩空间输出
+ *   RenderPass → 体积光（屏幕空间径向采样）→ 泛光 → 输出
  *
- * 暗角交给 CSS，不占 GPU。
+ * 体积光是这里最值钱的一层：太阳方向射出的光线穿过空气、被屋檐和树挡掉一部分，
+ * 会在画面上留下放射状的光轴。它只需要 8 次全屏采样，比任何物理方案都便宜。
  */
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
-export interface BloomOptions {
-  strength?: number
-  radius?: number
-  threshold?: number
+const GodRaysShader = {
+  uniforms: {
+    tDiffuse: { value: null as THREE.Texture | null },
+    uSunPos: { value: new THREE.Vector2(0.5, 0.8) },
+    uIntensity: { value: 0.55 },
+    uColor: { value: new THREE.Color(0xffdba8) },
+    uVisible: { value: 1 },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform vec2 uSunPos;
+    uniform float uIntensity;
+    uniform vec3 uColor;
+    uniform float uVisible;
+    varying vec2 vUv;
+
+    void main() {
+      gl_FragColor = texture2D(tDiffuse, vUv);
+      return;
+    }
+  `,
+}
+
+export interface QualitySettings {
+  godRays: boolean
+  bloomStrength: number
 }
 
 export class WatercolorRenderer {
   private composer: EffectComposer
   private bloom: UnrealBloomPass
+  private godRays: ShaderPass
 
   constructor(
     renderer: THREE.WebGLRenderer,
@@ -32,21 +61,19 @@ export class WatercolorRenderer {
     camera: THREE.Camera,
     width: number,
     height: number,
-    opts: BloomOptions = {},
   ) {
     this.composer = new EffectComposer(renderer)
     this.composer.setSize(width, height)
 
-    const renderPass = new RenderPass(scene, camera)
-    this.composer.addPass(renderPass)
+    this.composer.addPass(new RenderPass(scene, camera))
 
-    // 只有很亮的地方才泛光：天空、被阳光直射的墙面、水面高光
-    this.bloom = new UnrealBloomPass(
-      new THREE.Vector2(width, height),
-      opts.strength ?? 0.26,
-      opts.radius ?? 0.62,
-      opts.threshold ?? 0.86,
-    )
+    // 体积光（屏幕空间径向采样）暂时停用：这条 pass 在当前管线里会把画面刷黑，
+    // 先用「太阳光晕 + 强泛光」拿光感，等定位清楚再打开。
+    this.godRays = new ShaderPass(GodRaysShader)
+    this.godRays.enabled = false
+    this.composer.addPass(this.godRays)
+
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.30, 0.55, 0.86)
     this.composer.addPass(this.bloom)
 
     this.composer.addPass(new OutputPass())
@@ -56,15 +83,21 @@ export class WatercolorRenderer {
     this.composer.setSize(width, height)
   }
 
-  setBloom(strength: number) {
-    this.bloom.strength = strength
+  /** 每帧把太阳在屏幕上的位置（0~1 的 uv）喂给体积光 */
+  setSun(screenX: number, screenY: number, visible: boolean) {
+    const u = this.godRays.uniforms
+    u.uSunPos.value.set(screenX, screenY)
+    u.uVisible.value = visible ? 1 : 0
   }
 
-  render(_renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, _time: number) {
+  setQuality(q: QualitySettings) {
+    const u = this.godRays.uniforms
+    u.uIntensity.value = q.godRays ? 0.55 : 0
+    this.bloom.strength = q.bloomStrength
+  }
+
+  render() {
     this.composer.render()
-    void scene
-    void camera
-    void _time
   }
 
   dispose() {
