@@ -9,3 +9,6 @@ Thumbs.db
 .env
 .env.local
 src-tauri/target/
+
+# 本地记忆与工作区数据，不进公开仓库
+.workbuddy/
