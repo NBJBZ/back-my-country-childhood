@@ -20,8 +20,10 @@ let pixelScale = Math.min(window.devicePixelRatio || 1, 1.5)
 renderer.setPixelRatio(pixelScale)
 renderer.setSize(window.innerWidth, window.innerHeight)
 renderer.shadowMap.enabled = true
-renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.shadowMap.type = THREE.VSMShadowMap
 renderer.outputColorSpace = THREE.SRGBColorSpace
+renderer.toneMapping = THREE.NeutralToneMapping
+renderer.toneMappingExposure = 1.08
 renderer.info.autoReset = false
 app.appendChild(renderer.domElement)
 
@@ -29,31 +31,43 @@ app.appendChild(renderer.domElement)
 const scene = new THREE.Scene()
 const skyTex = makeSkyTexture()
 scene.background = skyTex
-scene.fog = new THREE.Fog(0xe0d5bd, 16, 58)
+scene.fog = new THREE.Fog(0xe6e0cf, 24, 78)
+
+// 环境光照（IBL）：用天空图生成一张环境贴图。
+// 这一步是「真实感」的关键——砖墙、土地、瓦片都会真实地接收到天光，
+// 而不是靠一盏半球光硬凑。阴影里的颜色也会偏冷，跟真的室外一样。
+const pmrem = new THREE.PMREMGenerator(renderer)
+pmrem.compileEquirectangularShader()
+const envTarget = pmrem.fromEquirectangular(skyTex)
+scene.environment = envTarget.texture
+scene.environmentIntensity = 0.52
+pmrem.dispose()
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 220)
 
-// 光：下午四点的斜光。一盏方向光 + 半球光补环境色，没有第二盏。
-const hemi = new THREE.HemisphereLight(0xdbe7ef, 0xa89372, 2.1)
+// 光：下午四点的斜光。天光由 IBL 负责，这里只要一盏太阳和一盏很弱的补光。
+const hemi = new THREE.HemisphereLight(0xcfe4f2, 0xb8a688, 0.22)
 scene.add(hemi)
 
-const sun = new THREE.DirectionalLight(0xffe6bd, 2.5)
-sun.position.set(-16, 17, 11)
+const sun = new THREE.DirectionalLight(0xffe3b4, 3.3)
+sun.position.set(-17, 11, 14)
 sun.castShadow = true
-sun.shadow.mapSize.set(1024, 1024)
-sun.shadow.camera.left = -17
-sun.shadow.camera.right = 17
-sun.shadow.camera.top = 17
-sun.shadow.camera.bottom = -17
+sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.camera.left = -16
+sun.shadow.camera.right = 16
+sun.shadow.camera.top = 16
+sun.shadow.camera.bottom = -16
 sun.shadow.camera.near = 1
-sun.shadow.camera.far = 60
-sun.shadow.bias = -0.0009
-sun.shadow.normalBias = 0.022
+sun.shadow.camera.far = 58
+sun.shadow.bias = -0.0006
+sun.shadow.normalBias = 0.025
+sun.shadow.radius = 4
+sun.shadow.blurSamples = 10
 scene.add(sun)
 
-// 一点点补光，让背光面不至于死黑（等价于烘焙的反弹光）
-const fill = new THREE.DirectionalLight(0xc8d6e0, 0.5)
-fill.position.set(12, 8, -14)
+// 一点点补光，让背光面不至于死黑
+const fill = new THREE.DirectionalLight(0xc4d6e4, 0.35)
+fill.position.set(13, 7, -15)
 scene.add(fill)
 
 // ---------------------------------------------------------------- 世界
@@ -66,6 +80,9 @@ scene.add(player.root)
 
 // ---------------------------------------------------------------- 后处理
 const fx = new WatercolorRenderer(
+  renderer,
+  scene,
+  camera,
   Math.floor(window.innerWidth * pixelScale),
   Math.floor(window.innerHeight * pixelScale),
 )
@@ -73,8 +90,8 @@ const fx = new WatercolorRenderer(
 // ---------------------------------------------------------------- 相机跟随
 const camState = {
   yaw: 0,
-  pitch: 0.26,
-  dist: 4.8,
+  pitch: 0.24,
+  dist: 5.4,
   current: new THREE.Vector3(0, 3, 12),
   target: new THREE.Vector3(),
 }

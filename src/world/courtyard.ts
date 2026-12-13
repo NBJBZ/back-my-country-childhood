@@ -16,11 +16,12 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import {
-  makeBrickTexture,
-  makeDirtTexture,
-  makeRoofTexture,
-  makeWoodTexture,
-  makePlasterTexture,
+  makeBrickMaps,
+  makeDirtMaps,
+  makeRoofMaps,
+  makeWoodMaps,
+  makePlasterMaps,
+  type SurfaceMaps,
 } from './textures'
 
 export interface BoxCollider {
@@ -123,24 +124,49 @@ export function buildCourtyard(): CourtyardResult {
   const colliders: BoxCollider[] = []
 
   // ---- 材质（全部共享，靠 UV 控制尺度，这样才能合批）----
-  const brickTex = makeBrickTexture()
-  const dirtTex = makeDirtTexture()
-  const roofTex = makeRoofTexture()
-  const woodTex = makeWoodTexture()
-  const plasterTex = makePlasterTexture()
+  // ---- 材质（PBR + 法线贴图，靠 scene.environment 拿环境光）----
+  const brickMaps = makeBrickMaps()
+  const dirtMaps = makeDirtMaps()
+  const roofMaps = makeRoofMaps()
+  const woodMaps = makeWoodMaps()
+  const plasterMaps = makePlasterMaps()
 
-  const brickMat = new THREE.MeshLambertMaterial({ map: brickTex, color: 0xffffff })
-  const dirtMat = new THREE.MeshLambertMaterial({ map: dirtTex, color: 0xffffff })
-  const roofMat = new THREE.MeshLambertMaterial({ map: roofTex, color: 0xffffff })
-  const woodMat = new THREE.MeshLambertMaterial({ map: woodTex, color: 0xffffff })
-  const plasterMat = new THREE.MeshLambertMaterial({ map: plasterTex, color: 0xffffff })
-  const stoneMat = new THREE.MeshLambertMaterial({ color: 0x9a9184 })
-  const darkMat = new THREE.MeshLambertMaterial({ color: 0x2a241d })
-  const metalMat = new THREE.MeshLambertMaterial({ color: 0x6b6f6a })
-  const leafMat = new THREE.MeshLambertMaterial({ color: 0x6e7f3f })
-  const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x7d8c48 })
-  // 院子里的砖路：被踩了一夏天，比墙上的砖灰、旧
-  const pathMat = new THREE.MeshLambertMaterial({ map: brickTex, color: 0x94867a })
+  const surface = (maps: SurfaceMaps, roughness: number, normalStrength: number) =>
+    new THREE.MeshStandardMaterial({
+      map: maps.map,
+      normalMap: maps.normalMap,
+      normalScale: new THREE.Vector2(normalStrength, normalStrength),
+      roughness,
+      metalness: 0,
+    })
+
+  const brickMat = surface(brickMaps, 0.92, 0.9)
+  const dirtMat = surface(dirtMaps, 1.0, 0.45)
+  const roofMat = surface(roofMaps, 0.86, 1.0)
+  const woodMat = surface(woodMaps, 0.78, 0.75)
+  const plasterMat = surface(plasterMaps, 0.95, 0.4)
+
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa8a094, roughness: 0.9, metalness: 0 })
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x332b22, roughness: 0.85, metalness: 0 })
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x7c807a, roughness: 0.55, metalness: 0.65 })
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x6f8a42, roughness: 0.95, metalness: 0 })
+  const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x819a4d, roughness: 0.95, metalness: 0 })
+  // 窗玻璃：粗糙度很低，会把天空反射进来——这一条比任何贴图都更能让人相信「那是窗户」
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x3a4750,
+    roughness: 0.12,
+    metalness: 0.25,
+    envMapIntensity: 2.0,
+  })
+  // 院子里的砖路：被踩了一夏天，比墙上的砖暗、旧
+  const pathMat = new THREE.MeshStandardMaterial({
+    map: brickMaps.map,
+    normalMap: brickMaps.normalMap,
+    normalScale: new THREE.Vector2(0.5, 0.5),
+    color: 0xa89888,
+    roughness: 0.97,
+    metalness: 0,
+  })
 
   // ---- 地面 ----
   {
@@ -204,11 +230,11 @@ export function buildCourtyard(): CourtyardResult {
     batcher.add(wallGeo(D, EAVE), brickMat, new THREE.Matrix4().makeRotationY(Math.PI / 2).premultiply(M(-W / 2, EAVE / 2 + 0.4, cz)))
     batcher.add(wallGeo(D, EAVE), brickMat, new THREE.Matrix4().makeRotationY(-Math.PI / 2).premultiply(M(W / 2, EAVE / 2 + 0.4, cz)))
     // 屋顶
-    batcher.add(gableRoofGeo(W + 0.9, D + 1.0, 1.55), roofMat, M(0, EAVE + 0.4, cz))
-    // 挑檐：出挑的屋檐，是北方砖房最重要的轮廓线，也给出墙面上那道阴影
-    batcher.add(new THREE.BoxGeometry(W + 1.6, 0.15, 0.62), roofMat, M(0, EAVE + 0.4, cz + D / 2 + 0.26))
-    batcher.add(new THREE.BoxGeometry(0.62, 0.15, D + 1.3), roofMat, M(-W / 2 - 0.26, EAVE + 0.4, cz))
-    batcher.add(new THREE.BoxGeometry(0.62, 0.15, D + 1.3), roofMat, M(W / 2 + 0.26, EAVE + 0.4, cz))
+    batcher.add(gableRoofGeo(W + 0.6, D + 0.7, 1.5), roofMat, M(0, EAVE + 0.4, cz))
+    // 挑檐：北方砖房的檐口出挑不大，五十公分左右，主要是给墙面上留一道影
+    batcher.add(new THREE.BoxGeometry(W + 1.0, 0.14, 0.5), roofMat, M(0, EAVE + 0.4, cz + D / 2 + 0.2))
+    batcher.add(new THREE.BoxGeometry(0.5, 0.14, D + 0.95), roofMat, M(-W / 2 - 0.2, EAVE + 0.4, cz))
+    batcher.add(new THREE.BoxGeometry(0.5, 0.14, D + 0.95), roofMat, M(W / 2 + 0.2, EAVE + 0.4, cz))
     // 屋脊
     batcher.add(new THREE.BoxGeometry(W + 1.0, 0.16, 0.3), roofMat, M(0, EAVE + 0.4 + 1.55, cz))
 
@@ -217,12 +243,21 @@ export function buildCourtyard(): CourtyardResult {
     // 中间双扇门
     batcher.add(new THREE.BoxGeometry(1.15, 2.15, 0.06), woodMat, M(0, 0.4 + 1.075, fz))
     batcher.add(new THREE.BoxGeometry(1.15, 0.06, 0.07), darkMat, M(0, 0.4 + 2.16, fz))
-    // 两侧窗
+    // 两侧窗：玻璃 + 木框 + 十字棂 + 窗台
+    const winW = 1.5
+    const winH = 1.25
     for (const wx of [-3.4, 3.4]) {
-      batcher.add(new THREE.BoxGeometry(1.5, 1.25, 0.05), woodMat, M(wx, 1.75, fz))
-      // 窗棂
-      batcher.add(new THREE.BoxGeometry(0.05, 1.15, 0.07), darkMat, M(wx, 1.75, fz + 0.01))
-      batcher.add(new THREE.BoxGeometry(1.4, 0.05, 0.07), darkMat, M(wx, 1.75, fz + 0.01))
+      batcher.add(new THREE.BoxGeometry(winW - 0.14, winH - 0.14, 0.02), glassMat, M(wx, 1.75, fz - 0.015))
+      // 窗框
+      batcher.add(new THREE.BoxGeometry(winW, 0.1, 0.11), woodMat, M(wx, 1.75 + winH / 2 - 0.05, fz))
+      batcher.add(new THREE.BoxGeometry(winW, 0.1, 0.11), woodMat, M(wx, 1.75 - winH / 2 + 0.05, fz))
+      batcher.add(new THREE.BoxGeometry(0.1, winH, 0.11), woodMat, M(wx - winW / 2 + 0.05, 1.75, fz))
+      batcher.add(new THREE.BoxGeometry(0.1, winH, 0.11), woodMat, M(wx + winW / 2 - 0.05, 1.75, fz))
+      // 十字棂
+      batcher.add(new THREE.BoxGeometry(0.045, winH - 0.2, 0.07), woodMat, M(wx, 1.75, fz + 0.005))
+      batcher.add(new THREE.BoxGeometry(winW - 0.2, 0.045, 0.07), woodMat, M(wx, 1.75, fz + 0.005))
+      // 窗台
+      batcher.add(new THREE.BoxGeometry(winW + 0.24, 0.07, 0.2), stoneMat, M(wx, 1.75 - winH / 2 - 0.035, fz + 0.05))
     }
     // 门墩
     batcher.add(new THREE.BoxGeometry(0.3, 0.5, 0.4), stoneMat, M(-0.78, 0.65, fz))
@@ -426,6 +461,49 @@ export function buildCourtyard(): CourtyardResult {
           .premultiply(M(cx + ox, h / 2 - 0.01, cz + oz))
         batcher.add(new THREE.ConeGeometry(0.009, h, 3), leafMat, m)
       }
+    }
+  }
+
+  // ---- 墙根的杂草带（真实院子里最会长草的地方）----
+  {
+    const rand = mulberry(93)
+    const addWeed = (x: number, z: number) => {
+      const blades = 3 + Math.floor(rand() * 4)
+      for (let b = 0; b < blades; b++) {
+        const h = 0.15 + rand() * 0.3
+        const ox = (rand() - 0.5) * 0.24
+        const oz = (rand() - 0.5) * 0.24
+        const tilt = 0.14 + rand() * 0.5
+        const dir = rand() * Math.PI * 2
+        const m = new THREE.Matrix4()
+          .makeRotationZ(Math.cos(dir) * tilt)
+          .premultiply(new THREE.Matrix4().makeRotationX(Math.sin(dir) * tilt))
+          .premultiply(M(x + ox, h / 2 - 0.01, z + oz))
+        batcher.add(new THREE.ConeGeometry(0.01, h, 3), rand() > 0.5 ? leafMat : leafMat2, m)
+      }
+    }
+    for (let x = -X + 0.7; x < X - 0.7; x += 1.2 + rand() * 0.9) addWeed(x, -Z + 0.45)
+    for (let x = -X + 0.7; x < X - 0.7; x += 1.2 + rand() * 0.9) {
+      if (Math.abs(x) > 2.3) addWeed(x, Z - 0.45)
+    }
+    for (let z = -Z + 0.7; z < Z - 0.7; z += 1.2 + rand() * 0.9) addWeed(X - 0.45, z)
+    for (let z = -Z + 0.7; z < Z - 0.7; z += 1.2 + rand() * 0.9) addWeed(-X + 0.45, z)
+  }
+
+  // ---- 散落的碎石和土块 ----
+  {
+    const rand = mulberry(51)
+    for (let i = 0; i < 26; i++) {
+      const x = (rand() - 0.5) * 18
+      const z = (rand() - 0.5) * 18
+      const s = 0.05 + rand() * 0.11
+      const g = new THREE.IcosahedronGeometry(s, 0)
+      g.scale(1, 0.55, 1.25)
+      batcher.add(
+        g,
+        rand() > 0.35 ? stoneMat : dirtMat,
+        new THREE.Matrix4().makeRotationY(rand() * 3).premultiply(M(x, s * 0.45, z)),
+      )
     }
   }
 
