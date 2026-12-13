@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>瓦房 · M0</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1a1713; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app { position: absolute; inset: 0; }
+  #app canvas { display: block; width: 100%; height: 100%; }
+
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 14px 18px 16px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    color: #f3ead9; font-size: 12px; line-height: 1.7;
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,.55);
+    opacity: 0; transition: opacity .6s ease .3s;
+  }
+  #hud.show { opacity: 1; }
+  #hud .left b { font-weight: 500; letter-spacing: .12em; font-size: 13px; }
+  #hud .left span { display: block; opacity: .72; }
+  #hud .right { text-align: right; font-variant-numeric: tabular-nums; opacity: .8; }
+
+  #hint {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: #f3ead9; font-size: 13px; letter-spacing: .18em;
+    background: rgba(28, 24, 19, .55); backdrop-filter: blur(6px);
+    padding: 10px 20px; border-radius: 999px;
+    opacity: 0; transition: opacity .4s; pointer-events: none;
+  }
+  #hint.show { opacity: 1; }
+
+  #loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: #1d1913; color: #d9ccb4;
+    transition: opacity .8s ease; z-index: 10;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .t { font-size: 34px; letter-spacing: .5em; text-indent: .5em; font-weight: 300; }
+  #loading .s { font-size: 12px; letter-spacing: .3em; opacity: .55; }
+  #loading .bar { width: 180px; height: 1px; background: rgba(217,204,180,.18); overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; width: 30%; background: #d9ccb4; animation: sweep 1.4s ease-in-out infinite; }
+  @keyframes sweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+  }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="hud">
+    <div class="left">
+      <b>瓦 房</b>
+      <span>WASD 走 · Shift 跑 · 空格 跳 · 拖动鼠标看</span>
+    </div>
+    <div class="right" id="stats"></div>
+  </div>
+
+  <div id="hint">点击画面开始</div>
+
+  <div id="loading">
+    <div class="t">瓦房</div>
+    <div class="bar"><i></i></div>
+    <div class="s">正在生火…</div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
