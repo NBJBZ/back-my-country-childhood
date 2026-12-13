@@ -34,7 +34,7 @@
   }
   .vital .bar {
     width: 104px; height: 2.5px; border-radius: 2px;
-    background: rgba(246, 238, 224, .10);
+    background: rgba(246, 238, 224, .20);
     overflow: hidden; box-shadow: 0 0 0 .5px rgba(0,0,0,.28);
   }
   .vital .bar i { display: block; height: 100%; width: 50%; border-radius: 2px; transition: width .35s ease; }
@@ -64,7 +64,7 @@
     position: absolute; left: 50%; bottom: 25%; transform: translate(-50%, 8px);
     z-index: 5; display: flex; align-items: center; gap: 9px;
     padding: 8px 16px 8px 10px; border-radius: 999px;
-    background: rgba(28, 24, 18, .62); backdrop-filter: blur(8px);
+    background: rgba(28, 24, 18, .72);
     border: 1px solid rgba(246, 238, 224, .14);
     opacity: 0; transition: opacity .16s ease, transform .16s ease;
     pointer-events: none;
@@ -103,9 +103,9 @@
   #hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     color: #f3ead9; font-size: 13px; letter-spacing: .2em;
-    background: rgba(28, 24, 19, .5); backdrop-filter: blur(6px);
+    background: rgba(28, 24, 19, .62);
     padding: 10px 22px; border-radius: 999px;
-    opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 7;
+    opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 20;
   }
   #hint.show { opacity: 1; }
 
@@ -162,6 +162,16 @@
     <div class="s">正在生火…</div>
   </div>
 
+  <script>
+    window.addEventListener('error', function (e) {
+      var sub = document.querySelector('#loading .s');
+      if (sub) sub.textContent = 'ERR: ' + (e.message || e.error || 'unknown');
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var sub = document.querySelector('#loading .s');
+      if (sub) sub.textContent = 'REJ: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
+    });
+  </script>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

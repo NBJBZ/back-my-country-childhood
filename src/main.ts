@@ -11,6 +11,7 @@ import { GameState } from './game/state'
 import { GameClock, computeSun } from './game/time'
 import { InteractionSystem } from './game/interaction'
 import { playMarbles } from './game/minigames/marbles'
+import { createNpcs } from './game/npc'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
@@ -155,6 +156,7 @@ const gameClock = new GameClock()
 const interaction = new InteractionSystem()
 /** 弹珠、对话这类模态界面打开时，屏蔽移动输入 */
 let modalOpen = false
+let marblesOpen = false
 
 const toastEl = document.getElementById('toast')!
 let toastTimer = 0
@@ -304,12 +306,12 @@ interaction.addAll([
     radius: 1.7,
     label: () => (modalOpen ? null : '蹲下打弹珠'),
     onInteract: () => {
-      if (modalOpen) return
-      modalOpen = true
+      if (marblesOpen) return
+      marblesOpen = true
       gameClock.paused = true
       say('这是你的玻璃球，那颗猫眼的是最宝贝的。')
       playMarbles(1).then((r) => {
-        modalOpen = false
+        marblesOpen = false
         gameClock.paused = false
         if (r.win) {
           state.addMood(6)
@@ -324,6 +326,9 @@ interaction.addAll([
     },
   },
 ])
+
+// 奶奶和爷爷：等 state / interaction / gameClock 都建好之后再生出来
+const npcs = createNpcs(scene, interaction, state, gameClock)
 
 // ---------------------------------------------------------------- 后处理
 const fx = new WatercolorRenderer(
@@ -523,6 +528,8 @@ function tick() {
   readInput()
   player.update(dt, input, camState.yaw, colliders, courtyard.bounds)
   creatures.update(dt, elapsed)
+  npcs.update(dt, player.position)
+  modalOpen = marblesOpen || npcs.dialogue.isOpen
 
   // 时间只在玩家行动时流逝——发呆的时候钟不走
   gameClock.advance(dt)
@@ -625,6 +632,16 @@ window.addEventListener('resize', applySize)
 
 // ---------------------------------------------------------------- 启动
 function boot() {
+  try {
+    bootInner()
+  } catch (e) {
+    const sub = loading.querySelector('.s')
+    if (sub) sub.textContent = 'ERR: ' + (e instanceof Error ? e.message : String(e))
+    console.error(e)
+  }
+}
+
+function bootInner() {
   applySize()
   updateCamera(0.016, true)
   // 先渲一帧，避免第一帧是黑的
