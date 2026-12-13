@@ -12,6 +12,8 @@ import { GameClock, computeSun } from './game/time'
 import { InteractionSystem } from './game/interaction'
 import { playMarbles } from './game/minigames/marbles'
 import { createNpcs } from './game/npc'
+import { buildGround } from './world/ground'
+import { buildSchool } from './world/school'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
@@ -143,8 +145,15 @@ scene.add(vegetation)
 const creatures = buildCreatures()
 scene.add(creatures.group)
 
+// 村子：地面、学校（民居和地标随后接入）
+const ground = buildGround()
+scene.add(ground)
+
+const school = buildSchool()
+scene.add(school.group)
+
 // 玩家要同时被院子和道具挡住
-const colliders = courtyard.colliders.concat(props.colliders)
+const colliders = courtyard.colliders.concat(props.colliders, school.colliders)
 
 /** 整个村子的活动范围 */
 const WORLD_BOUNDS = { minX: -175, maxX: 175, minZ: -155, maxZ: 145 }
@@ -364,6 +373,83 @@ interaction.addAll([
           state.addMood(-2)
           say('输了。下次得瞄得准一点。')
         }
+      })
+    },
+  },
+
+  // ---- 村子 ----
+  {
+    id: 'school-gate',
+    position: V(72, 1.2, -4.2),
+    radius: 2.4,
+    label: () => '进学校',
+    onInteract: () => {
+      player.playAction('point', 0.8)
+      after(220, () => {
+        say('铁门吱呀一声。操场空着，旗杆上的绳子在风里敲。')
+        state.note('去了学校')
+      })
+    },
+  },
+  {
+    id: 'big-tree',
+    position: V(4, 1.6, 96),
+    radius: 2.8,
+    label: () => '在树下坐会儿',
+    onInteract: () => {
+      player.playAction('sit', 0.7, true)
+      after(420, () => {
+        state.rest(16)
+        state.addMood(4)
+        gameClock.minutes += 22
+        say('树荫底下凉。石碾子被磨得发亮，不知道多少年了。')
+        state.note('在大槐树下坐了')
+      })
+    },
+  },
+  {
+    id: 'pond',
+    position: V(-62, 0.5, 66),
+    radius: 4.5,
+    label: () => '蹲下打水漂',
+    onInteract: () => {
+      player.playAction('squat', 0.5, true)
+      after(320, () => {
+        state.addMood(5)
+        say('找了半天才找到一块扁的。一下，两下，三下——沉了。')
+        state.note('打了水漂')
+      })
+    },
+  },
+  {
+    id: 'shop',
+    position: V(17.5, 1.0, 64),
+    radius: 2.2,
+    label: () => (state.money >= 0.5 ? '买根冰棍' : '看看柜台'),
+    onInteract: () => {
+      if (state.money >= 0.5) {
+        state.addMoney(-0.5)
+        state.addMood(8)
+        state.drink(10)
+        say('五分钱一根，奶油味。化得比吃得快。')
+        state.note('买了冰棍')
+      } else {
+        say('玻璃柜里摆着冰棍，你摸了摸兜，空的。')
+      }
+    },
+  },
+  {
+    id: 'threshing-yard',
+    position: V(74, 0.6, 46),
+    radius: 5,
+    label: () => '绕着麦秸垛跑一圈',
+    onInteract: () => {
+      player.playAction('wave', 1.1)
+      after(280, () => {
+        state.spendStamina(8)
+        state.addMood(6)
+        say('麦秸垛比人还高。你绕着跑，鞋里进了麦芒，扎。')
+        state.note('在场院上跑')
       })
     },
   },
