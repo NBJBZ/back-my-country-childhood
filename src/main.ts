@@ -15,6 +15,7 @@ import { createNpcs } from './game/npc'
 import { buildGround } from './world/ground'
 import { buildSchool } from './world/school'
 import { buildVillage } from './world/village'
+import { buildLandmarks } from './world/landmarks'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
@@ -156,6 +157,9 @@ scene.add(school.group)
 const village = buildVillage()
 scene.add(village.group)
 
+const landmarks = buildLandmarks()
+scene.add(landmarks.group)
+
 // 远处的人家按距离隐藏，省 draw call
 const houseGroups: THREE.Object3D[] = []
 village.group.traverse((o) => {
@@ -163,7 +167,12 @@ village.group.traverse((o) => {
 })
 
 // 玩家要同时被院子和道具挡住
-const colliders = courtyard.colliders.concat(props.colliders, school.colliders, village.colliders)
+const colliders = courtyard.colliders.concat(
+  props.colliders,
+  school.colliders,
+  village.colliders,
+  landmarks.colliders,
+)
 
 /** 整个村子的活动范围 */
 const WORLD_BOUNDS = { minX: -175, maxX: 175, minZ: -155, maxZ: 145 }

@@ -121,11 +121,12 @@ function buildHouse(
     scaleUV(g, 7)
     b.add(g, dirt, flatMatrix(0, 0.03, 0))
   }
-  // ---- 从门楼到正房的那条砖路 ----
+  // ---- 从门楼到正房门口的那条砖路 ----
   {
-    const g = new THREE.PlaneGeometry(1.0, 11.4)
+    // 长度按「门洞内沿到正房台基前」算，多出来的部分会藏在房子底下，没必要
+    const g = new THREE.PlaneGeometry(1.0, 9.0)
     scaleUV(g, 0.5)
-    b.add(g, path, flatMatrix(0, 0.05, 1.7))
+    b.add(g, path, flatMatrix(0, 0.05, 2.85))
   }
 
   // ---- 院墙 ----
