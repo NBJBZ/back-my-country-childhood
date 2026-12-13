@@ -3,18 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《瓦房》游戏设计报告 v0.1</title>
+<title>《瓦房》游戏设计报告 v0.2 · 冀中平原</title>
 <style>
   :root{
-    --paper:#f4efe4;
-    --card:#faf6ee;
-    --ink:#2b2620;
-    --sub:#6f6659;
-    --line:#e0d5c2;
-    --ochre:#a96f3c;
-    --clay:#8c4a32;
-    --rice:#6e8151;
-    --sky:#5a7489;
+    --paper:#f3ede1;--card:#fbf7ef;--ink:#2a2520;--sub:#6d6457;--line:#e2d7c3;
+    --ochre:#a86b36;--clay:#8b452c;--wheat:#b8933f;--field:#6d7f4d;--sky:#6a7f92;
     --serif:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong",SimSun,serif;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     --mono:"JetBrains Mono",Consolas,"Courier New",monospace;
@@ -22,246 +15,103 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--serif);
-    font-size:16px;
-    line-height:1.95;
-    -webkit-font-smoothing:antialiased;
-    background-image:
-      radial-gradient(circle at 20% 10%, rgba(169,111,60,.05), transparent 45%),
-      radial-gradient(circle at 85% 80%, rgba(110,129,81,.05), transparent 45%);
+    background:var(--paper);color:var(--ink);font-family:var(--serif);
+    font-size:16px;line-height:1.95;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 18% 8%, rgba(184,147,63,.07), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(109,127,77,.06), transparent 44%);
     background-attachment:fixed;
   }
-
-  /* ---------- 封面 ---------- */
-  .cover{
-    position:relative;
-    overflow:hidden;
-    padding:88px 32px 64px;
-    text-align:center;
-    border-bottom:1px solid var(--line);
-  }
+  .cover{position:relative;overflow:hidden;padding:86px 32px 60px;text-align:center;border-bottom:1px solid var(--line)}
   .cover::before{
-    content:"";
-    position:absolute;inset:0 0 auto 0;height:120px;
-    background:repeating-linear-gradient(90deg,rgba(140,74,50,.10) 0 22px,rgba(140,74,50,.03) 22px 44px);
-    mask-image:linear-gradient(to bottom,#000,transparent);
-    -webkit-mask-image:linear-gradient(to bottom,#000,transparent);
+    content:"";position:absolute;inset:0 0 auto 0;height:130px;
+    background:repeating-linear-gradient(90deg,rgba(139,69,44,.11) 0 21px,rgba(139,69,44,.03) 21px 42px);
+    mask-image:linear-gradient(to bottom,#000,transparent);-webkit-mask-image:linear-gradient(to bottom,#000,transparent);
   }
-  .cover-inner{position:relative;max-width:720px;margin:0 auto}
-  .kicker{
-    font-family:var(--sans);font-size:12px;letter-spacing:.34em;
-    color:var(--ochre);text-transform:uppercase;margin-bottom:26px;
-  }
-  h1.title{
-    font-size:76px;line-height:1.05;letter-spacing:.1em;
-    font-weight:400;margin-bottom:18px;
-  }
-  .subtitle{
-    font-size:19px;color:var(--sub);letter-spacing:.2em;margin-bottom:40px;
-  }
-  .lede{
-    font-size:17px;line-height:2.1;color:#4a4338;
-    max-width:560px;margin:0 auto;text-align:left;
-    padding-left:22px;border-left:2px solid var(--ochre);
-  }
-  .meta{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:0;
-    margin-top:52px;font-family:var(--sans);font-size:12.5px;color:var(--sub);
-    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  }
-  .meta div{padding:12px 26px;border-right:1px solid var(--line)}
+  .cover-inner{position:relative;max-width:730px;margin:0 auto}
+  .kicker{font-family:var(--sans);font-size:12px;letter-spacing:.34em;color:var(--ochre);margin-bottom:24px}
+  h1.title{font-size:74px;line-height:1.05;letter-spacing:.12em;font-weight:400;margin-bottom:16px}
+  .subtitle{font-size:19px;color:var(--sub);letter-spacing:.18em;margin-bottom:38px}
+  .lede{font-size:17px;line-height:2.1;color:#463f35;max-width:580px;margin:0 auto;text-align:left;padding-left:22px;border-left:2px solid var(--ochre)}
+  .meta{display:flex;flex-wrap:wrap;justify-content:center;margin-top:50px;font-family:var(--sans);font-size:12.5px;color:var(--sub);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .meta div{padding:12px 24px;border-right:1px solid var(--line)}
   .meta div:last-child{border-right:none}
   .meta b{color:var(--ink);font-weight:500}
-
-  /* ---------- 导航 ---------- */
-  nav.toc{
-    position:sticky;top:0;z-index:50;
-    background:rgba(244,239,228,.94);
-    backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);
-    overflow-x:auto;white-space:nowrap;
-    scrollbar-width:none;
-  }
+  nav.toc{position:sticky;top:0;z-index:50;background:rgba(243,237,225,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
   nav.toc::-webkit-scrollbar{display:none}
-  nav.toc .wrap{
-    max-width:940px;margin:0 auto;padding:0 32px;
-    display:flex;gap:0;
-  }
-  nav.toc a{
-    font-family:var(--sans);font-size:12.5px;color:var(--sub);
-    text-decoration:none;padding:13px 14px;display:block;
-    border-bottom:2px solid transparent;transition:.18s;
-  }
+  nav.toc .wrap{max-width:950px;margin:0 auto;padding:0 32px;display:flex}
+  nav.toc a{font-family:var(--sans);font-size:12.5px;color:var(--sub);text-decoration:none;padding:13px 13px;display:block;border-bottom:2px solid transparent;transition:.18s}
   nav.toc a:hover{color:var(--clay);border-bottom-color:var(--ochre)}
-
-  /* ---------- 正文 ---------- */
-  main{max-width:940px;margin:0 auto;padding:0 32px 120px}
-  section{padding-top:76px;scroll-margin-top:56px}
-  .sec-head{
-    display:flex;align-items:baseline;gap:18px;
-    border-bottom:2px solid var(--ink);
-    padding-bottom:12px;margin-bottom:34px;
-  }
-  .sec-num{
-    font-family:var(--mono);font-size:13px;color:var(--ochre);
-    letter-spacing:.1em;flex-shrink:0;
-  }
-  h2{font-size:30px;font-weight:400;letter-spacing:.06em;line-height:1.3}
-  h3{
-    font-size:20px;font-weight:400;letter-spacing:.04em;
-    margin:46px 0 18px;padding-left:14px;border-left:3px solid var(--ochre);
-  }
-  h4{
-    font-family:var(--sans);font-size:14px;font-weight:500;
-    color:var(--clay);margin:28px 0 10px;letter-spacing:.03em;
-  }
+  main{max-width:950px;margin:0 auto;padding:0 32px 120px}
+  section{padding-top:74px;scroll-margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:32px}
+  .sec-num{font-family:var(--mono);font-size:13px;color:var(--ochre);letter-spacing:.1em;flex-shrink:0}
+  h2{font-size:29px;font-weight:400;letter-spacing:.06em;line-height:1.3}
+  h3{font-size:20px;font-weight:400;letter-spacing:.04em;margin:44px 0 18px;padding-left:14px;border-left:3px solid var(--ochre)}
+  h4{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--clay);margin:26px 0 10px;letter-spacing:.03em}
   p{margin-bottom:18px;text-align:justify}
-  strong{font-weight:600;color:#1f1b16;background:linear-gradient(transparent 62%,rgba(169,111,60,.22) 62%)}
+  strong{font-weight:600;color:#1d1915;background:linear-gradient(transparent 62%,rgba(168,107,54,.24) 62%)}
   em{font-style:normal;color:var(--clay)}
-  code{
-    font-family:var(--mono);font-size:.86em;background:rgba(140,74,50,.09);
-    padding:2px 6px;border-radius:3px;color:var(--clay);
-  }
-  a{color:var(--clay);text-decoration:none;border-bottom:1px solid rgba(140,74,50,.3)}
-
-  /* 引言块 */
-  blockquote{
-    margin:30px 0;padding:22px 26px;
-    background:var(--card);
-    border-left:3px solid var(--ochre);
-    font-size:16px;color:#4a4338;line-height:2;
-  }
+  code{font-family:var(--mono);font-size:.86em;background:rgba(139,69,44,.09);padding:2px 6px;border-radius:3px;color:var(--clay)}
+  a{color:var(--clay);text-decoration:none;border-bottom:1px solid rgba(139,69,44,.3)}
+  blockquote{margin:28px 0;padding:22px 26px;background:var(--card);border-left:3px solid var(--ochre);font-size:16px;color:#463f35;line-height:2}
   blockquote p:last-child{margin-bottom:0}
-
-  /* 卡片 */
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0}
-  .card{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:10px;padding:20px 22px;
-  }
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
   .card h4{margin-top:0}
-  .card p{font-size:14.5px;line-height:1.85;margin-bottom:0;color:#4a4338}
-
-  /* 表格 */
-  table{
-    width:100%;border-collapse:collapse;margin:24px 0;
-    font-family:var(--sans);font-size:13.5px;
-  }
-  th{
-    text-align:left;font-weight:500;color:var(--sub);
-    border-bottom:1.5px solid var(--ink);padding:9px 12px 9px 0;
-    font-size:12px;letter-spacing:.08em;
-  }
-  td{
-    border-bottom:1px solid var(--line);padding:11px 12px 11px 0;
-    vertical-align:top;line-height:1.7;
-  }
+  .card p{font-size:14.5px;line-height:1.85;margin-bottom:0;color:#463f35}
+  table{width:100%;border-collapse:collapse;margin:24px 0;font-family:var(--sans);font-size:13.5px}
+  th{text-align:left;font-weight:500;color:var(--sub);border-bottom:1.5px solid var(--ink);padding:9px 12px 9px 0;font-size:12px;letter-spacing:.08em}
+  td{border-bottom:1px solid var(--line);padding:11px 12px 11px 0;vertical-align:top;line-height:1.7}
   tr:last-child td{border-bottom:none}
   td.num{font-family:var(--mono);font-size:12.5px;color:var(--clay);white-space:nowrap}
-
-  /* 列表 */
   ul.plain{list-style:none;margin:18px 0}
-  ul.plain li{
-    position:relative;padding-left:22px;margin-bottom:9px;
-    font-size:15.5px;line-height:1.85;
-  }
-  ul.plain li::before{
-    content:"";position:absolute;left:4px;top:.78em;
-    width:5px;height:5px;border-radius:50%;background:var(--ochre);
-  }
+  ul.plain li{position:relative;padding-left:22px;margin-bottom:9px;font-size:15.5px;line-height:1.85}
+  ul.plain li::before{content:"";position:absolute;left:4px;top:.78em;width:5px;height:5px;border-radius:50%;background:var(--ochre)}
   ol.steps{list-style:none;counter-reset:s;margin:20px 0}
-  ol.steps li{
-    counter-increment:s;position:relative;
-    padding-left:42px;margin-bottom:16px;line-height:1.85;
-  }
-  ol.steps li::before{
-    content:counter(s,decimal-leading-zero);
-    position:absolute;left:0;top:0;
-    font-family:var(--mono);font-size:12px;color:var(--ochre);
-    border:1px solid var(--line);border-radius:4px;
-    width:28px;height:22px;line-height:22px;text-align:center;
-  }
-
-  /* 时间轴 */
+  ol.steps li{counter-increment:s;position:relative;padding-left:42px;margin-bottom:16px;line-height:1.85}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;font-family:var(--mono);font-size:12px;color:var(--ochre);border:1px solid var(--line);border-radius:4px;width:28px;height:22px;line-height:22px;text-align:center}
   .timeline{margin:32px 0;border-left:2px solid var(--line);padding-left:26px}
   .tl-item{position:relative;margin-bottom:26px}
-  .tl-item::before{
-    content:"";position:absolute;left:-33px;top:8px;
-    width:9px;height:9px;border-radius:50%;
-    background:var(--paper);border:2px solid var(--ochre);
-  }
-  .tl-date{
-    font-family:var(--mono);font-size:12px;color:var(--ochre);
-    letter-spacing:.06em;margin-bottom:3px;
-  }
+  .tl-item::before{content:"";position:absolute;left:-33px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--paper);border:2px solid var(--ochre)}
+  .tl-date{font-family:var(--mono);font-size:12px;color:var(--ochre);letter-spacing:.06em;margin-bottom:3px}
   .tl-title{font-size:16.5px;font-weight:600;margin-bottom:5px}
-  .tl-desc{font-size:14.5px;color:#4a4338;line-height:1.8;margin:0}
-
-  /* 强调条 */
-  .note{
-    background:rgba(110,129,81,.09);
-    border-left:3px solid var(--rice);
-    padding:16px 22px;margin:24px 0;font-size:14.5px;line-height:1.85;
-  }
-  .warn{
-    background:rgba(140,74,50,.08);
-    border-left:3px solid var(--clay);
-    padding:16px 22px;margin:24px 0;font-size:14.5px;line-height:1.85;
-  }
+  .tl-desc{font-size:14.5px;color:#463f35;line-height:1.8;margin:0}
+  .note{background:rgba(109,127,77,.1);border-left:3px solid var(--field);padding:16px 22px;margin:24px 0;font-size:14.5px;line-height:1.85}
+  .warn{background:rgba(139,69,44,.08);border-left:3px solid var(--clay);padding:16px 22px;margin:24px 0;font-size:14.5px;line-height:1.85}
   .note b,.warn b{font-family:var(--sans);font-size:13px;letter-spacing:.06em;display:block;margin-bottom:6px}
-
-  /* 数字条 */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}
   .stat{background:var(--card);padding:18px 16px;text-align:center}
-  .stat .n{font-family:var(--mono);font-size:26px;color:var(--clay);line-height:1.2;display:block}
+  .stat .n{font-family:var(--mono);font-size:25px;color:var(--clay);line-height:1.2;display:block}
   .stat .l{font-family:var(--sans);font-size:11.5px;color:var(--sub);letter-spacing:.06em}
-
   .divider{text-align:center;color:var(--line);letter-spacing:1em;margin:60px 0 0;font-size:14px}
-
-  footer{
-    border-top:1px solid var(--line);
-    padding:44px 32px;text-align:center;
-    font-family:var(--sans);font-size:12.5px;color:var(--sub);
-  }
-
+  footer{border-top:1px solid var(--line);padding:44px 32px;text-align:center;font-family:var(--sans);font-size:12.5px;color:var(--sub)}
   @media (max-width:760px){
-    body{font-size:15px}
-    h1.title{font-size:48px}
-    .grid2,.grid3{grid-template-columns:1fr}
-    .stats{grid-template-columns:1fr 1fr}
-    main{padding:0 20px 80px}
-    nav.toc .wrap{padding:0 12px}
-    section{padding-top:56px}
-    h2{font-size:23px}
-    .meta div{padding:10px 16px}
+    body{font-size:15px}h1.title{font-size:46px}
+    .grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}
+    main{padding:0 20px 80px}nav.toc .wrap{padding:0 12px}
+    section{padding-top:56px}h2{font-size:23px}.meta div{padding:10px 14px}
   }
-  @media print{
-    nav.toc{display:none}
-    body{background:#fff}
-    section{page-break-inside:avoid}
-  }
+  @media print{nav.toc{display:none}body{background:#fff}section{page-break-inside:avoid}}
 </style>
 </head>
 <body>
 
 <header class="cover">
   <div class="cover-inner">
-    <div class="kicker">Game Design Document · 立项版</div>
+    <div class="kicker">Game Design Document · 立项版 v0.2</div>
     <h1 class="title">瓦房</h1>
-    <div class="subtitle">一个留守儿童的六年</div>
+    <div class="subtitle">一个男孩的一年</div>
     <p class="lede">
-      你跟着爷爷奶奶住在三间瓦房里。父母在很远的城市，一年回来一次。<br>
-      这个游戏里没有敌人，没有失败，也没有结局提示。<br>
-      你要做的，只是把那些年重新过一遍。
+      冀中平原，一个村子。院子是砖砌的，屋上铺着红瓦，冬天要烧炕，一冬要吃掉几百斤白菜。<br>
+      父母在城里，一年回来一次。<br>
+      这个游戏里没有敌人，没有失败，也没有结局提示。你要做的，只是把那年重新过一遍。
     </p>
     <div class="meta">
-      <div>版本 <b>v0.1</b></div>
-      <div>日期 <b>2026.12</b></div>
-      <div>类型 <b>乡村生活模拟 / 叙事</b></div>
-      <div>平台 <b>PC（网页调试 → 桌面安装包）</b></div>
+      <div>版本 <b>v0.2</b></div>
+      <div>地域 <b>河北保定（不点名）</b></div>
+      <div>年代 <b>2000 年代</b></div>
+      <div>美术 <b>半写实 · 水彩 · 怀旧滤镜</b></div>
     </div>
   </div>
 </header>
@@ -269,10 +119,10 @@
 <nav class="toc">
   <div class="wrap">
     <a href="#s0">摘要</a>
-    <a href="#s1">定位</a>
-    <a href="#s2">情感曲线</a>
+    <a href="#s1">基调</a>
+    <a href="#s2">这一年的曲线</a>
     <a href="#s3">时间体系</a>
-    <a href="#s4">世界</a>
+    <a href="#s4">院子与村子</a>
     <a href="#s5">核心循环</a>
     <a href="#s6">系统</a>
     <a href="#s7">小游戏</a>
@@ -281,469 +131,459 @@
     <a href="#s10">性能</a>
     <a href="#s11">路线图</a>
     <a href="#s12">风险</a>
-    <a href="#s13">待定</a>
   </div>
 </nav>
 
 <main>
 
-<!-- ============ 0 ============ -->
 <section id="s0">
   <div class="sec-head"><span class="sec-num">00</span><h2>摘要</h2></div>
 
-  <p>《瓦房》是一款第三人称、低多边形风格的乡村童年生活模拟游戏。玩家扮演一个跟着爷爷奶奶住在瓦房里的留守儿童，在一个会呼吸的南方村庄里，从一年级读到六年级。</p>
+  <p>《瓦房》是一款第三人称、半写实水彩风格的乡村童年生活模拟游戏。玩家扮演一个跟着爷爷奶奶住在砖瓦院里的男孩，在冀中平原的一个村子里，过完小学一年级的一整年。</p>
 
-  <p>游戏的核心不是"打赢什么"，而是<strong>重新拥有那段已经回不去的时间</strong>。你会等父母回来，会看着他们上车走掉，会在晒谷场上疯跑一整个暑假，会在灶房里闻到柴火和猪油的味道。这些事没有一个是"任务目标"，但它们全部是内容。</p>
+  <p>核心不是"打赢什么"，而是<strong>重新拥有那段已经回不去的时间</strong>。你会等父母回来，会看着他们上长途车走掉，会在麦假里拾麦穗、在场院上打滚、在玉米地里逮蚂蚱、在结冰的水坑上滑一天。这些事没有一个是"任务目标"，但它们全部是内容。</p>
 
   <blockquote>
     <p>一句话定位：<em>一个能让你安静待着、也能让你随便撒野的童年模拟器。</em></p>
-    <p>它的情绪节奏参考《我的暑假》，它的时间循环参考《星露谷物语》，它的完成度标准参考《A Short Hike》——小而完整，低配可跑，两小时能通关，也能玩五十小时。</p>
+    <p>情绪上 7 分甜、3 分苦。甜在日常：灶台上的棒子面粥、奶奶塞给你的煮鸡蛋、房顶上的夏夜。苦在两处：父母上车那天的清晨，和爷爷奶奶比你以为的要老。</p>
   </blockquote>
 
   <h3>它明确不是什么</h3>
   <ul class="plain">
-    <li><strong>不是农村版 GTA。</strong>没有枪、没有车、没有犯罪系统。自由度的来源是"你可以不去上学"，而不是"你可以抢车"。</li>
-    <li><strong>不是硬核生存。</strong>饥饿口渴是有的，但它们的作用是提醒你去吃饭、去喝水、去生活，而不是逼你管理资源。饿到零你不会死，只是跑不动，奶奶会喊你回家。</li>
-    <li><strong>不是写实画面。</strong>写实是最贵、最卡、最难做的路。这款游戏用风格化换性能和质感，下面第 8、9 章会说清楚怎么换。</li>
+    <li><strong>不是农村版 GTA。</strong>没有枪、没有车、没有犯罪系统。自由度的来源是"你可以不去上学、可以一整天在玉米地里待着"，而不是"你可以抢车"。</li>
+    <li><strong>不是硬核生存。</strong>体力、饥饿、口渴都有，但它们的作用是提醒你去吃饭、去喝水、去生活。饿到零不会死，只是跑不动，奶奶会喊你回家。</li>
+    <li><strong>不是纯卡通。</strong>这一版的美术是半写实：房子的开间进深是真的，炕是能躺两个人的，门是双扇的。味道靠水彩贴图和怀旧滤镜给，不靠造型变形。</li>
   </ul>
 
   <div class="stats">
     <div class="stat"><span class="n">500×500</span><span class="l">村庄面积（米）</span></div>
     <div class="stat"><span class="n">14 min</span><span class="l">一个游戏日</span></div>
-    <div class="stat"><span class="n">28</span><span class="l">嵌入式小游戏</span></div>
+    <div class="stat"><span class="n">30+</span><span class="l">嵌入式小游戏</span></div>
     <div class="stat"><span class="n">60 fps</span><span class="l">集显目标帧率</span></div>
   </div>
 </section>
 
-<!-- ============ 1 ============ -->
 <section id="s1">
-  <div class="sec-head"><span class="sec-num">01</span><h2>设计定位与三条硬约束</h2></div>
+  <div class="sec-head"><span class="sec-num">01</span><h2>基调：七分甜，三分苦</h2></div>
 
-  <p>在动第一行代码之前，先把不可妥协的东西写死。后面所有的取舍都回到这三条来判。</p>
+  <p>这个比例不是均衡，是<strong>刻意的倾斜</strong>。大部分时间它必须是一个好玩的、暖的、可以笑出来的游戏；只有这样，那三分苦才有重量。</p>
 
   <div class="grid3">
-    <div class="card">
-      <h4>一 · 情感优先</h4>
-      <p>任何玩法，如果它让"回忆的味道"变淡了，就砍掉。宁可少一个系统，不要多一段尴尬的台词。</p>
-    </div>
-    <div class="card">
-      <h4>二 · 集显优先</h4>
-      <p>目标机型是核显笔记本。60fps 是硬指标，画质靠美术风格换，不靠显卡换。</p>
-    </div>
-    <div class="card">
-      <h4>三 · 自由优先</h4>
-      <p>主线是"可以不做"的。玩家在地图上闲逛一整天，游戏必须也给得出反馈。</p>
-    </div>
+    <div class="card"><h4>七分甜 · 日常</h4><p>灶台上的粥、奶奶塞的煮鸡蛋、房顶上铺席子看星星、麦秸垛上打滚、一毛钱两根的冰棍、驴肉火烧。<strong>这些要占到 70% 的游玩时间。</strong></p></div>
+    <div class="card"><h4>三分苦 · 两处</h4><p>一是正月初六清晨父母上车；二是你某天发现爷爷劈柴要歇三次。<strong>不刻意煽情，只给事实。</strong></p></div>
+    <div class="card"><h4>哭甜结合</h4><p>苦的段落结束后，必须立刻接一个甜的小事。哭完抬头，奶奶在门口喊你吃饭——<strong>这才是真实的童年。</strong></p></div>
   </div>
 
-  <h3>对标作品</h3>
+  <div class="note">
+    <b>写法上的一条纪律</b>
+    所有情感戏的台词，写完之后删掉三分之一，再删三分之一。剩下的才是能用的。孩子不会说"我很想你"，孩子会说"你啥时候再来"。
+  </div>
+
+  <h3>三条硬约束</h3>
+  <ul class="plain">
+    <li><strong>情感优先。</strong>任何玩法如果让"回忆的味道"变淡，就砍掉。</li>
+    <li><strong>集显优先。</strong>目标是核显笔记本，60fps 是硬指标。画质靠美术方向换，不靠显卡换。</li>
+    <li><strong>自由优先。</strong>主线是"可以不做"的。闲逛一整天，游戏必须也给得出反馈。</li>
+  </ul>
+
+  <h3>对标</h3>
   <table>
-    <thead><tr><th style="width:22%">作品</th><th style="width:24%">借什么</th><th>不借什么</th></tr></thead>
+    <thead><tr><th style="width:24%">作品</th><th style="width:26%">借什么</th><th>不借什么</th></tr></thead>
     <tbody>
-      <tr><td><b>我的暑假</b>（ぼくのなつやすみ）</td><td>整个骨架：一个夏天、一个村子、一堆没意义但很快乐的小事</td><td>它的日式场景与静态镜头</td></tr>
-      <tr><td><b>星露谷物语</b></td><td>时间与季节驱动的循环感、NPC 关系随日程变化</td><td>它的农场经营数值深度</td></tr>
-      <tr><td><b>A Short Hike</b></td><td>小而完整、低多边形美术、集显可跑</td><td>它的单一目标结构</td></tr>
-      <tr><td><b>中国式家长</b></td><td>年代细节的密度（物件、广告、流行歌）</td><td>它的回合制面板</td></tr>
-      <tr><td><b>奇异人生</b></td><td>情感抉择的重量、"不选也是一种选择"</td><td>它的超能力与悬疑</td></tr>
+      <tr><td><b>完美的一天</b></td><td>国内 90 年代小学生、怀旧、绘本式美术、一天循环</td><td>它的解谜主线与循环重玩结构</td></tr>
+      <tr><td><b>我的暑假</b></td><td>整个骨架：一个夏天、一个村子、一堆没意义但很快乐的小事</td><td>日式场景与静态镜头</td></tr>
+      <tr><td><b>Dordogne</b></td><td>水彩手绘的画面语言</td><td>它的纯 2.5D 走法</td></tr>
+      <tr><td><b>A Short Hike</b></td><td>小而完整、低配可跑</td><td>单一目标结构</td></tr>
+      <tr><td><b>奇异人生</b></td><td>情感抉择的重量、"不选也是一种选择"</td><td>超能力与悬疑</td></tr>
     </tbody>
   </table>
 </section>
 
-<!-- ============ 2 ============ -->
 <section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2>情感设计：一年的曲线</h2></div>
+  <div class="sec-head"><span class="sec-num">02</span><h2>这一年的曲线</h2></div>
 
-  <p>整款游戏的骨架，是一条波浪线。设计上把它叫<strong>"等待—拥有—失去"三段式</strong>，一年跑一轮，六年跑六轮，但只有第一年和第六年完整展开。</p>
-
-  <h3>三段式的具体节奏</h3>
+  <p>只做一年，所以这一年的起伏必须撑得住整款游戏。骨架是一条波浪线：<strong>等待 → 拥有 → 失去 → 被日子治好</strong>。</p>
 
   <div class="timeline">
     <div class="tl-item">
-      <div class="tl-date">腊月 · 等待（最高期待值）</div>
+      <div class="tl-date">腊月 · 等待（期待值最高）</div>
       <div class="tl-title">所有的准备都是甜的</div>
-      <p class="tl-desc">奶奶扫房、爷爷买肉、你在日历上划掉一格。母亲打电话说"买到票了"或者"今年可能回不来"——这个分支在开局随机，回不来的一年会格外难熬，但也会解锁另一种叙事。</p>
+      <p class="tl-desc">奶奶扫房、蒸馒头、炸丸子；爷爷去赶年集买肉。你在日历上划掉一格。母亲打电话说"买到票了"——或者"今年可能回不来"。这个分支开局随机。</p>
     </div>
     <div class="tl-item">
       <div class="tl-date">除夕～初四 · 拥有（全年峰值）</div>
-      <div class="tl-title">八天，屋里第一次有四个人的声音</div>
-      <p class="tl-desc">年夜饭、压岁钱、新衣服、鞭炮、父亲修好坏掉的收音机、母亲给你洗澡换新衣。这段时间的游戏时间和真实时间一样慢——因为记忆里它就是慢的。</p>
+      <div class="tl-title">四天，屋里有四个人的声音</div>
+      <p class="tl-desc">年夜饭、饺子里的硬币、压岁钱、新衣服、鞭炮、父亲修好坏掉的收音机、母亲给你洗澡换新衣。这段时间游戏时间和真实时间一样慢——因为记忆里它就是慢的。</p>
     </div>
     <div class="tl-item">
       <div class="tl-date">正月初五 · 预兆</div>
-      <div class="tl-title">行李箱被拖了出来</div>
-      <p class="tl-desc">不弹任何提示。只是母亲开始叠衣服，父亲在院子里打电话问班车。玩家可以装作没看见，继续玩你的弹珠。</p>
+      <div class="tl-title">行李包被拖了出来</div>
+      <p class="tl-desc">不弹任何提示。只是母亲开始叠衣服，父亲在院里打电话问长途车几点。玩家可以装作没看见，继续玩你的弹球。</p>
     </div>
     <div class="tl-item">
       <div class="tl-date">正月初六 · 失去（全年谷底）</div>
-      <div class="tl-title">村口，或者门口</div>
-      <p class="tl-desc">清晨五点半，天没亮。母亲往你枕头底下塞了钱。你可以追到村口，也可以站在门后不出声。<strong>这两个选项都不给奖励，也不给成就，只改变之后的梦境内容和一句台词。</strong>这就是这款游戏对"选择"的全部理解。</p>
+      <div class="tl-title">村口，或者门后</div>
+      <p class="tl-desc">清晨五点半，天没亮，有雾。母亲往你枕头底下塞了钱。你可以追到村口，也可以站在门楼底下不出声。<strong>这两个选项都不给奖励，也不给成就，只改变之后的梦境内容和一句台词。</strong>这就是这款游戏对"选择"的全部理解。</p>
     </div>
     <div class="tl-item">
-      <div class="tl-date">二月～六月 · 缓慢回升</div>
+      <div class="tl-date">二月～五月 · 缓慢回升</div>
       <div class="tl-title">日子把人治好了</div>
-      <p class="tl-desc">开学、春耕、油菜花开、麦收、和小伙伴混熟了。思念值随着日常事务慢慢下降，但每次接到电话会重新弹起来一下。</p>
+      <p class="tl-desc">开学、麦子返青、浇地、放风筝、挖荠菜、蒸榆钱饭、槐花开。思念值随日常事务慢慢下降，但每次接到电话会重新弹起来一下。</p>
     </div>
     <div class="tl-item">
-      <div class="tl-date">七月～八月 · 次高峰</div>
-      <div class="tl-title">暑假，一年里最自由的两个月</div>
-      <p class="tl-desc">双抢（抢收抢种）是最累的农活，体力条天天见底；但也是最好玩的——河里游泳、摸鱼、抓知了、晒谷场上看露天电影、偷西瓜。这是留守儿童真正的"乐园时段"。</p>
+      <div class="tl-date">六月 · 麦假（第一个高点）</div>
+      <div class="tl-title">全村的麦子一起黄了</div>
+      <p class="tl-desc">农村小学放麦假，十来天。拾麦穗、看场、晒麦子、在麦秸垛上打滚、烧麦穗搓麦粒吃。这是一年里最累也最热闹的时候，大人不怎么看管孩子。</p>
     </div>
     <div class="tl-item">
-      <div class="tl-date">九月～十一月 · 平缓</div>
-      <div class="tl-title">秋天，稻子黄了</div>
-      <p class="tl-desc">开学、教师节、割稻、扎稻草人、捡稻穗。心情平稳，适合做支线任务和收集。</p>
+      <div class="tl-date">七月～八月 · 暑假（次高峰）</div>
+      <div class="tl-title">玉米长到比人高</div>
+      <p class="tl-desc">钻玉米地、逮蚂蚱、粘知了、下雨后去水坑里游泳、在房顶上睡觉、吃井水镇过的西瓜。留守儿童真正的"乐园时段"。</p>
     </div>
     <div class="tl-item">
-      <div class="tl-date">十二月 · 又到腊月</div>
-      <div class="tl-title">循环闭合</div>
-      <p class="tl-desc">杀年猪、腌腊肉、又到等电话的时候。玩家会突然意识到：一年过去了。这就是时间线给人的重量。</p>
+      <div class="tl-date">九月～十月 · 秋收</div>
+      <div class="tl-title">掰棒子，剥棒子</div>
+      <p class="tl-desc">掰玉米、剥玉米（晚上一家人坐院里剥到半夜）、晒玉米、挂玉米、砍秸秆、刨红薯、打枣、种冬麦。开学、教师节。</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">十一月～腊月 · 循环闭合</div>
+      <div class="tl-title">又到了一年最冷的时候</div>
+      <p class="tl-desc">储大白菜、腌咸菜、杀年猪、炉子生起来、窗户糊上塑料布。然后又到等电话的时候了。玩家会突然意识到：一年过去了。</p>
     </div>
   </div>
 
-  <div class="note">
-    <b>关键设计原则</b>
-    情感不靠台词，靠<strong>细节和留白</strong>。奶奶把肉夹到你碗里，说自己不爱吃；爷爷默默把你摔坏的弹弓修好放在床头；母亲走之前在枕头下压了五十块钱，你直到晚上才发现。这些镜头一句台词都不需要。
-  </div>
-
-  <h3>六年的成长感</h3>
-  <p>六年不是重复六遍。每升一级，世界会变一点：</p>
+  <h3>苦的三处具体写法</h3>
   <table>
-    <thead><tr><th style="width:16%">年级</th><th style="width:30%">你能做的事变了</th><th>世界变了</th></tr></thead>
+    <thead><tr><th style="width:22%">位置</th><th style="width:40%">发生什么</th><th>怎么收</th></tr></thead>
     <tbody>
-      <tr><td>一年级</td><td>只能在院子里和村口玩，出不了村</td><td>个子矮，看所有东西都是仰视</td></tr>
-      <tr><td>二～三年级</td><td>能一个人走到学校、小卖部</td><td>开始有零花钱、开始被派活</td></tr>
-      <tr><td>四～五年级</td><td>能上后山、下河、赶集</td><td>小伙伴开始有人转学走</td></tr>
-      <tr><td>六年级</td><td>能一个人坐班车去镇上</td><td>毕业、有人要去县城读书、爷爷奶奶老了</td></tr>
+      <tr><td>正月初六</td><td>父母上车，你在门后没出声</td><td>回家，奶奶煮了一碗荷包蛋，说"吃吧"。不解释，不安慰。</td></tr>
+      <tr><td>秋收某天</td><td>你看见爷爷劈柴，劈一垛要歇三次</td><td>他没有说话，只是把斧头放下抽了根烟。你可以去帮他，也可以走开。</td></tr>
+      <tr><td>年底</td><td>接到电话，父母说今年活多，可能晚回来几天</td><td>你挂了电话，走到院子里，发现雪下起来了。抬头，很安静。</td></tr>
     </tbody>
   </table>
-  <p>用"活动半径随年龄扩大"来表达成长，比升级加点更有说服力。这是整款游戏最省成本、也最有效的成长系统。</p>
+  <p>三处苦，每处不超过三分钟。<strong>苦完立刻接一件甜的小事</strong>——奶奶喊吃饭、小伙伴来敲门、下雪了。这就是"哭甜结合"的技术实现。</p>
 </section>
 
-<!-- ============ 3 ============ -->
 <section id="s3">
   <div class="sec-head"><span class="sec-num">03</span><h2>时间体系</h2></div>
 
-  <p>三层时间同时运行，这是"有时间线"和"高自由度"能同时成立的唯一解法。</p>
-
-  <h3>第一层：六年（叙事骨架）</h3>
-  <p>六个年级，每个年级一个"幕"。首作只做一年级和六年级两个完整年级，中间四年用<strong>记忆蒙太奇</strong>过渡（一组定格的画面 + 一段旁白 + 一首歌），既不糊弄也不拖垮工期。</p>
+  <h3>第一层：一年（只做一年级）</h3>
+  <p>从腊月到腊月，完整跑一轮。四个季节章 + 一个春节章。这是首作的全部内容量，做完这一轮，整个系统的骨架就验证完了。</p>
 
   <h3>第二层：四季（可玩章节）</h3>
-  <p>一年四季，每季一个章节，每章有独占的农事、天气、事件和小游戏。四季不是换贴图，是换玩法：</p>
+  <p>北方的四季差别比南方大得多——冬天真的会冻住整个村子，夏天真的热得睡不着。</p>
   <table>
-    <thead><tr><th style="width:14%">季节</th><th style="width:32%">独占玩法</th><th>氛围关键词</th></tr></thead>
+    <thead><tr><th style="width:12%">季节</th><th style="width:44%">独占玩法</th><th>氛围</th></tr></thead>
     <tbody>
-      <tr><td>春</td><td>插秧（弯腰节奏）、放风筝、看油菜花、春雨躲雨</td><td>嫩绿、泥腥味、燕子回来了</td></tr>
-      <tr><td>夏</td><td>双抢（体力消耗最大）、下河游泳、摸鱼钓虾、抓知了、晒谷、露天电影、偷西瓜</td><td>过曝的白光、蝉声、汗、西瓜</td></tr>
-      <tr><td>秋</td><td>割稻、打谷、扎稻草人、捡稻穗、开学、教师节</td><td>金黄、稻香、黄昏特别长</td></tr>
-      <tr><td>冬</td><td>挖红薯、腌菜、烤火、腊月忙年、雪、过年</td><td>灰白、暖黄的窗、柴火味</td></tr>
+      <tr><td><b>春</b></td><td>麦子返青、浇地（看水）、挖荠菜、蒸榆钱饭、撸槐花、放风筝（春天风大）、打柳笛、清明上坟</td><td>土腥味、绿得发亮、风大、燕子回来了</td></tr>
+      <tr><td><b>夏</b></td><td><b>麦假</b>（拾麦穗、看场、晒麦、麦秸垛打滚、烧麦穗）、暑假（钻玉米地、逮蚂蚱、粘知了、水坑游泳、房顶睡觉）</td><td>过曝的白光、蝉声、汗、井水镇西瓜</td></tr>
+      <tr><td><b>秋</b></td><td>掰棒子、剥棒子、晒玉米、挂玉米、砍秸秆、刨红薯、打枣、摘柿子、种冬麦、开学</td><td>金黄、玉米须、黄昏特别长</td></tr>
+      <tr><td><b>冬</b></td><td>储大白菜（几百斤）、腌咸菜、杀年猪、蒸馒头、滑冰（水坑结冰）、自制冰车、打雪仗、烧炕、烤火、腊月忙年</td><td>灰白、窗上的塑料布、炉火、哈气</td></tr>
     </tbody>
   </table>
 
-  <h3>第三层：一天（循环）</h3>
-  <p>一个游戏日大约 14 分钟真实时间，可调成 8 / 14 / 28 分钟三档。夜里可以选择"睡觉"直接跳。</p>
+  <h3>第三层：一天</h3>
+  <p>一个游戏日约 14 分钟，可调 8 / 14 / 28 分钟。夜里可"睡觉"跳过。</p>
 
   <div class="note">
-    <b>一个很重要的设计决定：时间只在玩家行动时流逝</b>
-    你站在田埂上看云，云会飘，但钟不会走。这是为了消除"生活模拟焦虑"——玩家不应该因为"发呆"而受惩罚。发呆本身，就是这款游戏的核心体验之一。
+    <b>核心设计决定：时间只在玩家行动时流逝</b>
+    你站在房顶上看云，云会飘，但钟不会走。这是为了消除"生活模拟焦虑"——玩家不该因为发呆受惩罚。<strong>发呆本身，就是这款游戏的核心体验之一。</strong>一个农村孩子的夏天，本来就有大量时间是在发呆。
   </div>
 
-  <p>具体的一天：</p>
+  <h4>一天的具体流程</h4>
   <ol class="steps">
-    <li><b>鸡叫 / 奶奶喊起床。</b>冬天被窝很冷，起来需要按一下"起床"键，会有一小段"赖床"的动画。赖太久奶奶会进来掀被子。</li>
-    <li><b>洗漱、早饭。</b>灶屋的土灶上有一锅粥。吃饭是实时演出，可以一边吃一边听奶奶念叨。</li>
-    <li><b>上学 或 农活。</b>走路上学是一条可以自由走的田埂路，路上有 3～5 个随机事件（同村小孩、水牛、掉进沟里）。</li>
-    <li><b>上课。</b>课堂是简化的小游戏（背书、默写、传纸条）。不想听课可以看窗外、趴着睡。</li>
-    <li><b>放学后的黄金三小时。</b>这是全游戏自由度最高的时段：抓鱼、打球、捉迷藏、帮工、写作业、去小卖部、去后山。</li>
-    <li><b>晚饭。</b>一家三口围着八仙桌，电视开着。这是一天里唯一"全家人都在"的时刻（父母不在时是爷爷奶奶和你）。</li>
-    <li><b>夜晚。</b>写作业、看电视、听爷爷讲故事、看星星。夜里会有"思念值"上涨和梦境片段。</li>
+    <li><b>鸡叫 / 奶奶喊起床。</b>冬天炕是热乎的，被窝外的空气是冷的。要按"起床"键，有一段赖床动画。赖太久奶奶进来掀被子。</li>
+    <li><b>洗漱、早饭。</b>灶台上热着棒子面粥、馒头、咸菜。吃饭是实时演出，可以一边吃一边听奶奶念叨。</li>
+    <li><b>上学 或 农活。</b>走路上学是一条可以自由走的土路，路上有 3～5 个随机事件（同村小孩、拖拉机、被狗追）。</li>
+    <li><b>上课。</b>简化小游戏（背书、珠算、传纸条、抄作业）。不想听课可以看窗外、趴着睡。</li>
+    <li><b>放学后的黄金三小时。</b>自由度最高的时段：弹球、拍洋画、上树、下河、帮工、写作业、去小卖部、去场院。</li>
+    <li><b>晚饭。</b>一家人围着炕桌，电视开着。夏天在院里吃，冬天在炕上吃。</li>
+    <li><b>夜晚。</b>写作业、看电视、听爷爷讲古、夏天上房顶躺着看星星。思念值上涨，触发梦境片段。</li>
     <li><b>熄灯。</b>自动存档。</li>
   </ol>
 </section>
 
-<!-- ============ 4 ============ -->
 <section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2>世界与地图</h2></div>
+  <div class="sec-head"><span class="sec-num">04</span><h2>院子与村子</h2></div>
 
-  <p>一个约 <strong>500 米 × 500 米</strong>的可步行村庄，步行横穿大约 4 分钟。地图不大，但密度极高——原则是<strong>每走三十步就要有一样能碰的东西</strong>。</p>
+  <p>约 <strong>500 米 × 500 米</strong>，步行横穿约 4 分钟。原则：<strong>每走三十步就要有一样能碰的东西</strong>。北方村子的密度不在房子，在院子——每个院子都是一整个小世界。</p>
 
-  <h3>十二个主区域</h3>
+  <h3>家：一个标准的冀中砖瓦院</h3>
+  <p>这是全游戏最重要的场景，玩家会在这里度过一半以上的时间。设计上要经得起反复看。</p>
   <table>
-    <thead><tr><th style="width:20%">区域</th><th>内容与交互</th></tr></thead>
+    <thead><tr><th style="width:16%">位置</th><th>细节</th></tr></thead>
     <tbody>
-      <tr><td><b>家 · 三间瓦房</b></td><td>堂屋（八仙桌、神龛、挂历、14 寸电视）、灶屋（土灶、柴垛、水缸、腌菜坛）、卧房（木床、蚊帐、搪瓷盆）、院子（压水井、鸡窝、猪圈、枣树、晾衣绳、石磨）。<em>这是游戏的心脏，玩家会在这里度过最多时间。</em></td></tr>
-      <tr><td><b>村小学</b></td><td>两排平房、土操场、旗杆、水泥乒乓球台、黑板报、教室（木头课桌上有刻字）。</td></tr>
-      <tr><td><b>晒谷场 / 广场</b></td><td>村里的社交中心：晒谷、放露天电影、夏天铺席子乘凉、过年舞龙、打陀螺、跳皮筋。</td></tr>
-      <tr><td><b>小卖部</b></td><td>冰棍、汽水、辣条、火柴炮、玻璃球、作业本。也收废品。老板腿有残疾，话很少。</td></tr>
-      <tr><td><b>小河 / 水塘</b></td><td>洗衣的石板、游泳的深水区、摸鱼、钓龙虾、水车、鸭子。</td></tr>
-      <tr><td><b>田地</b></td><td>稻田、油菜花田、麦田、菜地。随季节完全改变外观和玩法。</td></tr>
-      <tr><td><b>后山 / 竹林</b></td><td>捉迷藏、采野果（桑葚、八月瓜）、坟地（有一点点恐怖氛围，晚上不敢去）。</td></tr>
-      <tr><td><b>村口公路 / 班车站</b></td><td>父母来和走的门，也是通往镇上的唯一出口。有一块褪色的村名石碑。</td></tr>
-      <tr><td><b>祠堂 / 土地庙</b></td><td>村里的大事在这里办：祭祀、唱戏、红白事。</td></tr>
-      <tr><td><b>邻居家</b></td><td>二婶家（爱串门）、五保户王爷爷家（会讲鬼故事）、村长家（唯一有电话，你要来这儿接爸妈的电话）。</td></tr>
-      <tr><td><b>砖窑 / 稻草堆</b></td><td>小孩的禁地，也是最好玩的地方。稻草堆可以爬上爬下、掏洞。</td></tr>
-      <tr><td><b>通往镇上的土路</b></td><td>赶集（每月逢五），买年货、看热闹、第一次见到游戏机厅。</td></tr>
+      <tr><td><b>门楼</b></td><td>两扇木门，铁门环，门槛很高。门楣上贴着褪色的春联（去年的还留着）。门口有一块上马石或半截砖。<em>这里是父母上车那天你站着的地方。</em></td></tr>
+      <tr><td><b>影壁</b></td><td>进门先看见影壁，砖砌的，上面有一个"福"字。影壁后面堆着柴火和农具。</td></tr>
+      <tr><td><b>正房（北房）</b></td><td>三间。中间堂屋：八仙桌、条案、暖水瓶、挂历、21 寸彩电、墙上贴的奖状。东屋是爷爷奶奶的炕，西屋是你的炕（冬天三个人挤一个炕）。</td></tr>
+      <tr><td><b>厢房（东房）</b></td><td>灶房：大锅台、风箱、水缸、碗柜、墙上挂的笊篱和锅铲。冬天做饭时屋里最暖和，猫蹲在灶膛口。</td></tr>
+      <tr><td><b>院子</b></td><td>压水井（洋井）、水泥砌的水池、晾衣绳、煤堆、柴火垛、鸡窝、猪圈（在西南角）、旱厕（在院角，冬天去要勇气）、枣树、葡萄架（夏天遮出一片阴凉）、石桌。</td></tr>
+      <tr><td><b>房顶</b></td><td><strong>能上去。</strong>顺着梯子爬。夏天晚上铺席子睡觉，秋天晒玉米、晒枣、晒红薯干。这是全游戏最好的观景台。</td></tr>
+      <tr><td><b>冬天的院子</b></td><td>靠墙码着几百斤大白菜，盖着旧棉被；腌菜缸上有块压菜石；烟囱冒白烟；地面冻得硬邦邦；窗户外糊着塑料布，风一吹哗哗响。</td></tr>
     </tbody>
   </table>
 
-  <h3>地图设计的三条规则</h3>
-  <ul class="plain">
-    <li><strong>视线引导。</strong>村庄中心有一棵大榕树（或大樟树），任何地方抬头都能看见它，玩家永远知道自己在哪。</li>
-    <li><strong>声音引导。</strong>晒谷场有广播喇叭、河边有水流声、灶屋有炒菜声。用声音当地图，不用小地图。</li>
-    <li><strong>年龄门禁。</strong>一年级走不出村，六年级则能走到镇上。用"世界变大"表达"你长大"。</li>
-  </ul>
+  <h3>村子的十二个地方</h3>
+  <table>
+    <thead><tr><th style="width:20%">地点</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><b>村小学</b></td><td>一排平房，红砖墙，白灰刷的标语。土操场、木旗杆、两个水泥乒乓球台、单双杠、教室（木头课桌上有刻字和小抄）。冬天教室中间生一个炉子，谁离得近谁负责添煤。</td></tr>
+      <tr><td><b>场院（打麦场）</b></td><td>村边一块压实的空地。麦收时打场、扬场、垛麦秸；秋天晒玉米、晒谷子；平时是孩子的游乐场和露天电影场地。<strong>全村的公共客厅。</strong></td></tr>
+      <tr><td><b>村口大槐树</b></td><td>树下有石碾子和几条长凳。老人在这儿晒太阳、下棋、说闲话。也是长途车停的地方。</td></tr>
+      <tr><td><b>小卖部</b></td><td>冰棍、汽水、辣条、火柴炮、玻璃球、作业本、酱油醋。也收废品、代收信。老板腿有残疾，话很少，但记得每个孩子赊了多少账。</td></tr>
+      <tr><td><b>水坑 / 壕沟</b></td><td>村边的水坑，夏天游泳（大人严禁，所以更好玩），冬天结冰滑冰、抽冰尜。岸上有柳树。</td></tr>
+      <tr><td><b>麦田 / 玉米地</b></td><td>随季节完全改变：春天绿油油、六月金黄、夏天玉米高过人头（钻进去就看不见外面）。</td></tr>
+      <tr><td><b>菜地 / 果园</b></td><td>自家的小菜园（黄瓜、西红柿、豆角）、村里的苹果园和枣树行。看园子的老头有一条凶狗。</td></tr>
+      <tr><td><b>集市 / 庙会</b></td><td>每月逢五赶集，年底有大集。卖年货、卖鞭炮、卖衣服、耍猴的、套圈的、卖驴肉火烧的。<strong>赶集是一个章节级的大事件。</strong></td></tr>
+      <tr><td><b>砖窑 / 机井房</b></td><td>村外的废弃砖窑和机井房。小孩的禁地，也是最好玩的地方。</td></tr>
+      <tr><td><b>坟地</b></td><td>村北的一片杨树林。清明上坟，平时不敢去。有一点点恐怖氛围，晚上经过会加快脚步。</td></tr>
+      <tr><td><b>邻居家</b></td><td>二婶家（爱串门、爱打听）、五保户老赵头家（会讲古、会修收音机）、村长家（有电话，你来这儿接爸妈的电话）。</td></tr>
+      <tr><td><b>通往镇上的公路</b></td><td>柏油路，有拖拉机、三轮车、长途班车。父母从这里来，也从这里走。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>三条地图规则</b>
+    ① <b>视线引导</b>——村中心有一棵特别高的杨树或水塔，任何地方抬头都能看见。② <b>声音引导</b>——村里的大喇叭、场院的人声、灶屋的炒菜声，用声音当地图，不用小地图。③ <b>年龄门禁</b>——一年级走不出村，活动范围就是"能听见广播"的地方。
+  </div>
 </section>
 
-<!-- ============ 5 ============ -->
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2>核心玩法循环</h2></div>
-
-  <p>玩法循环不是为了"刷"，是为了"过日子"。它有四层嵌套，短到 30 秒，长到一整年。</p>
+  <div class="sec-head"><span class="sec-num">05</span><h2>核心循环</h2></div>
 
   <div class="grid2">
-    <div class="card">
-      <h4>30 秒 · 动作</h4>
-      <p>捡一个东西、逗一只鸡、跳一次皮筋、跟奶奶说一句话。这是游戏的呼吸。</p>
-    </div>
-    <div class="card">
-      <h4>14 分钟 · 一天</h4>
-      <p>起床 → 上学 → 放学撒野 → 晚饭 → 睡觉。一天结束给一次"今日小结"（不是分数，是一句话）。</p>
-    </div>
-    <div class="card">
-      <h4>1～2 小时 · 一季</h4>
-      <p>一个季节章节完成，解锁新玩法、新区域、新 NPC 行为。季节结束有一次大的情感事件。</p>
-    </div>
-    <div class="card">
-      <h4>一年 · 一个循环</h4>
-      <p>过年 → 离家 → 春耕 → 暑假 → 秋收 → 又过年。闭合，然后带着成长进入下一年。</p>
-    </div>
+    <div class="card"><h4>30 秒 · 动作</h4><p>捡东西、逗鸡、弹一次球、跟奶奶说一句话。这是游戏的呼吸。</p></div>
+    <div class="card"><h4>14 分钟 · 一天</h4><p>起床 → 上学 → 放学撒野 → 晚饭 → 睡觉。一天结束给"今日小结"——不是分数，是一句话。</p></div>
+    <div class="card"><h4>1～2 小时 · 一季</h4><p>章节完成，解锁新玩法、新区域、新 NPC 行为。季节结束有一次大的情感事件。</p></div>
+    <div class="card"><h4>一年 · 一个循环</h4><p>腊月等父母 → 过年 → 送走 → 麦假 → 暑假 → 秋收 → 又到腊月。闭合，然后结束。</p></div>
   </div>
 
   <h3>自由度的四个来源</h3>
   <ol class="steps">
-    <li><b>可以不做主线。</b>不去上学、不干活、不接任务，游戏都继续。代价是软的（成绩掉、奶奶念叨、错过一段剧情），不是硬的（Game Over）。</li>
-    <li><b>可以不出门。</b>下雨天待在屋里听雨、翻抽屉、看挂历、看奶奶纳鞋底，也有内容。这是"安静"的价值。</li>
-    <li><b>可以不按顺序。</b>支线互相独立，什么时候做都行。你今天想摸鱼就去摸鱼，明天想帮工就去帮工。</li>
+    <li><b>可以不做主线。</b>不去上学、不干活、不接事，游戏都继续。代价是软的（成绩掉、奶奶念叨），不是硬的（Game Over）。</li>
+    <li><b>可以不出门。</b>下雨天待在屋里听雨、翻抽屉、看挂历、看奶奶纳鞋底、翻小人书，也有内容。这是"安静"的价值。</li>
+    <li><b>可以不按顺序。</b>支线互相独立。今天想逮蚂蚱就去逮蚂蚱，明天想帮工就去帮工。</li>
     <li><b>可以说"不"。</b>小伙伴叫你出去玩，你可以拒绝，然后在家写作业。NPC 不会生气，但下次叫你的时候语气会变一点。</li>
   </ol>
 
   <div class="warn">
-    <b>警惕"开放世界陷阱"</b>
-    开放不等于空旷。500×500 米的地图已经足够，不要贪大。密度做够，玩家自然觉得自由；密度不够，地图再大也只是走路模拟器。
+    <b>警惕开放世界陷阱</b>
+    开放不等于空旷。500×500 米已经足够，不要贪大。密度做够，玩家自然觉得自由；密度不够，地图再大也只是走路模拟器。
   </div>
 </section>
 
-<!-- ============ 6 ============ -->
 <section id="s6">
   <div class="sec-head"><span class="sec-num">06</span><h2>系统设计</h2></div>
 
   <h3>6.1 状态数值</h3>
-  <p>你要的体力、饥饿、口渴、钱都在这里。核心原则：<strong>它们是叙事触发器，不是资源管理</strong>。任何一个归零都不会死。</p>
+  <p>体力、饥饿、口渴、钱都在这里。核心原则：<strong>它们是叙事触发器，不是资源管理</strong>。任何一个归零都不会死。</p>
 
   <table>
-    <thead><tr><th style="width:14%">数值</th><th style="width:10%">范围</th><th style="width:26%">消耗</th><th style="width:26%">恢复</th><th>归零/异常后果</th></tr></thead>
+    <thead><tr><th style="width:13%">数值</th><th style="width:9%">范围</th><th style="width:26%">消耗</th><th style="width:24%">恢复</th><th>异常后果</th></tr></thead>
     <tbody>
-      <tr><td><b>体力</b></td><td class="num">0–100</td><td>跑、跳、干活（双抢消耗最大）</td><td>睡觉、吃饭、歇一会儿</td><td>走不快、搬不动东西、不能爬坡</td></tr>
-      <tr><td><b>饥饿</b></td><td class="num">0–100</td><td>每 3 游戏小时 +5</td><td>吃饭 −40，零食 −10</td><td>肚子叫（有音效），NPC 会问"你吃了吗"</td></tr>
-      <tr><td><b>口渴</b></td><td class="num">0–100</td><td>夏天 +8/小时（干活翻倍）</td><td>喝水、西瓜、井水 −50</td><td>画面边缘轻微泛白，走路变慢</td></tr>
-      <tr><td><b>心情</b></td><td class="num">0–100</td><td>被骂、失败、下雨困在屋里</td><td>玩、吃好吃的、被夸、放晴</td><td>台词变短、不想动、BGM 变闷</td></tr>
-      <tr><td><b>思念</b></td><td class="num">0–100</td><td>夜里、看见别人一家、过年之后</td><td>接到电话、收到信、收到礼物</td><td>触发梦境片段（唯一会"跳场景"的状态）</td></tr>
-      <tr><td><b>零花钱</b></td><td class="num">元/角</td><td>买东西</td><td>压岁钱、卖废品、帮工</td><td>无（但不能买东西）</td></tr>
-      <tr><td><b>成绩</b></td><td class="num">0–100</td><td>不写作业、逃课、考试</td><td>写作业、听课、被辅导</td><td>老师态度、父母电话里的话题变化</td></tr>
-      <tr><td><b>名声</b></td><td class="num">−50–50</td><td>惹祸、偷东西、骂人</td><td>帮忙、有礼貌、考第一</td><td>村民对话内容、能不能进某些门</td></tr>
+      <tr><td><b>体力</b></td><td class="num">0–100</td><td>跑、跳、干活（麦收和掰棒子消耗最大）</td><td>睡觉、吃饭、在炕上躺一会儿</td><td>走不快、搬不动东西、爬不上房顶</td></tr>
+      <tr><td><b>饥饿</b></td><td class="num">0–100</td><td>每 3 游戏小时 +5</td><td>吃饭 −40，馒头 −15</td><td>肚子叫（有音效），NPC 会问"你吃了吗"</td></tr>
+      <tr><td><b>口渴</b></td><td class="num">0–100</td><td>夏天 +8/小时，麦收翻倍</td><td>压井水 −50，西瓜 −40</td><td>画面边缘轻微泛白，走路变慢</td></tr>
+      <tr><td><b>体温</b></td><td class="num">0–100</td><td>冬天在户外停留、穿得薄</td><td>进屋、烤火、上炕</td><td>手脚僵硬（操作变慢），奶奶会喊你进屋</td></tr>
+      <tr><td><b>心情</b></td><td class="num">0–100</td><td>被骂、失败、下雨困在屋里</td><td>玩、吃好的、被夸、放晴</td><td>台词变短、不想动、BGM 变闷</td></tr>
+      <tr><td><b>思念</b></td><td class="num">0–100</td><td>夜里、看见别人一家、过完年</td><td>接电话、收到包裹、收到信</td><td>触发梦境片段（唯一会跳场景的状态）</td></tr>
+      <tr><td><b>零花钱</b></td><td class="num">元/角</td><td>买东西</td><td>压岁钱、卖废品、帮工</td><td>无，但不能买东西</td></tr>
+      <tr><td><b>成绩</b></td><td class="num">0–100</td><td>不写作业、逃课、考试</td><td>写作业、听课</td><td>老师态度、父母电话里的话题变化</td></tr>
+      <tr><td><b>名声</b></td><td class="num">−50–50</td><td>惹祸、偷枣、骂人</td><td>帮忙、有礼貌、考第一</td><td>村民对话内容、能不能进某些门</td></tr>
     </tbody>
   </table>
 
+  <p><b>新加的"体温"是北方专属。</b>它的作用是让冬天变得"有分量"：出门要穿棉袄，在外面待久了会冻透，进屋第一件事是把手伸到炉子边上。这一条数值就能让冬天的体感立起来。</p>
+
   <div class="note">
     <b>设计意图</b>
-    饥饿口渴的真正作用是<strong>把你留在这个世界里</strong>：渴了就要回家喝水，回家就会看见奶奶在择菜，就会听见她说一句话。数值是"回家的理由"，不是"生存的压力"。
+    饥饿口渴的真正作用是<strong>把你留在这个世界里</strong>：渴了就要回家压水，回家就会看见奶奶在灶台前，就会听见她说一句话。数值是"回家的理由"，不是"生存的压力"。
   </div>
 
   <h3>6.2 经济</h3>
-  <p>小时候的钱很小。一角钱能买两颗糖，五角钱是一瓶汽水。经济系统的乐趣在于"攒"和"舍不得花"。</p>
-
   <div class="grid2">
     <div class="card">
-      <h4>收入来源</h4>
-      <p><b>压岁钱</b>：春节 10–50 元，看亲戚和你磕头的诚意。<br>
-      <b>卖废品</b>：啤酒瓶 2 分/个、废铁、旧书报。这是留守儿童真实的"第一桶金"。<br>
-      <b>帮工</b>：拔草、看晒谷、剥玉米、捡稻穗，奶奶给几毛。<br>
-      <b>捡知了壳</b>：中药材，能卖钱，是夏天的"副业"。<br>
-      <b>摸螺蛳</b>：卖给村里的饭馆。</p>
+      <h4>收入</h4>
+      <p><b>压岁钱</b>：春节 10–50 元，看磕头的诚意。<br>
+      <b>卖废品</b>：啤酒瓶、废铁、旧书报、知了壳（中药材）。<br>
+      <b>帮工</b>：看场、剥玉米、拾麦穗，奶奶给几毛。<br>
+      <b>拾麦穗</b>：麦假里一天能拾一小捆，晒干了能换钱。<br>
+      <b>逮蚂蚱</b>：卖给收药材的，或者喂鸡。</p>
     </div>
     <div class="card">
       <h4>支出</h4>
       <p><b>小卖部</b>：冰棍 2 角、汽水 5 角、辣条 2 角、火柴炮 1 角/盒、玻璃球 1 角/5 颗。<br>
+      <b>赶集</b>：驴肉火烧 2 元、糖葫芦 5 角、套圈 1 元 10 个。<br>
       <b>学校</b>：作业本、铅笔、橡皮、班费。<br>
-      <b>给奶奶买东西</b>：一双袜子、一块肥皂、一包红糖。<br>
-      <b>送礼</b>：给小伙伴、给老师。</p>
+      <b>给奶奶买东西</b>：一双棉袜、一块肥皂、一包红糖。</p>
     </div>
   </div>
 
   <blockquote>
-    <p>其中最想做成系统的是这一件事：<strong>第一次用自己攒的钱，给奶奶买一样东西。</strong></p>
-    <p>她不会夸你，只会说"乱花钱"。然后当天晚上，你看见她穿着那双袜子睡着了。这一条不给成就弹窗，只在存档里记一行小字。</p>
+    <p>最想做成系统的一件事：<strong>第一次用自己攒的钱，给奶奶买一样东西。</strong></p>
+    <p>她不会夸你，只会说"乱花钱"。然后当天晚上，你看见她穿着那双棉袜睡着了。这一条不给成就弹窗，只在存档里记一行小字。</p>
   </blockquote>
 
-  <h3>6.3 羁绊系统</h3>
+  <h3>6.3 羁绊</h3>
   <p>羁绊<strong>不做成数值条</strong>，做成 NPC 的行为变化。玩家看不见"爷爷好感度 68"，只能感觉到"爷爷今天在门口等我了"。</p>
 
   <table>
-    <thead><tr><th style="width:16%">角色</th><th style="width:34%">人设</th><th>羁绊提高后的表现</th></tr></thead>
+    <thead><tr><th style="width:14%">角色</th><th style="width:34%">人设</th><th>羁绊提高后的表现</th></tr></thead>
     <tbody>
-      <tr><td><b>爷爷</b></td><td>沉默、手巧、抽烟、走路慢。会修一切东西。</td><td>给你做弹弓、陀螺、铁环；带你去看他年轻时种的树；开始跟你讲他当兵的事。</td></tr>
-      <tr><td><b>奶奶</b></td><td>唠叨、做饭、缝衣服、偷偷攒钱。</td><td>把鸡腿留给你；在你枕头下塞煮鸡蛋；跟邻居夸你（你偷听到）。</td></tr>
-      <tr><td><b>父母</b></td><td>只在电话和春节出现。声音比人更真实。</td><td>电话变长；寄回来的包裹里开始有给你的东西；春节回来时带你去镇上。</td></tr>
-      <tr><td><b>小伙伴</b></td><td>3–5 个有名字的固定角色（铁蛋、二丫、狗剩、小胖），性格完全不同的玩伴。</td><td>主动来找你玩；打架会先护着你；转学走的时候会留东西给你。</td></tr>
-      <tr><td><b>老师</b></td><td>严厉的语文老师、温柔的代课老师。</td><td>让你当课代表；家访时替你说话；毕业时送你一支笔。</td></tr>
-      <tr><td><b>村里的怪人</b></td><td>五保户王爷爷、收破烂的老头、小卖部瘸腿老板。</td><td>讲鬼故事；告诉你哪里有野果；给你赊账。</td></tr>
+      <tr><td><b>爷爷</b></td><td>沉默、手巧、抽旱烟、走路慢。会修一切东西，会编筐、会做弹弓。</td><td>给你削陀螺、做铁环、编蝈蝈笼；带你去地里看墒情；开始跟你讲他年轻时的事。</td></tr>
+      <tr><td><b>奶奶</b></td><td>唠叨、做饭、纳鞋底、偷偷攒钱。手上有裂口，冬天抹凡士林。</td><td>把鸡蛋留给你；在书包里塞煮鸡蛋；跟邻居夸你（你偷听到）。</td></tr>
+      <tr><td><b>父母</b></td><td>只在电话和春节出现。声音比人更真实。父亲的手很粗，母亲身上有洗衣粉味。</td><td>电话变长；包裹里开始有给你的东西（球鞋、文具盒、大白兔）；春节带你去赶集。</td></tr>
+      <tr><td><b>小伙伴</b></td><td>三四个有名字的固定玩伴，性格完全不同：一个胆大、一个怂、一个爱哭、一个总有钱。</td><td>主动来找你玩；打架会先护着你；转学走的时候会留东西给你。</td></tr>
+      <tr><td><b>老师</b></td><td>严厉的语文老师（会用教鞭敲桌子）、温柔的代课老师。</td><td>让你当课代表；家访时替你说话；毕业时送你一支笔。</td></tr>
+      <tr><td><b>村里的人</b></td><td>爱打听的二婶、会讲古的五保户老赵头、话少的小卖部老板。</td><td>讲鬼故事；告诉你哪棵树上的枣最甜；给你赊账。</td></tr>
     </tbody>
   </table>
 
-  <p>羁绊的提示方式只有三个：NPC 的行为、你睡着时的"一句旁白"、以及 NPC 家里多出来的东西（比如爷爷桌上多了一个给你做了一半的陀螺）。<strong>永远不用进度条。</strong></p>
+  <p>提示方式只有三个：NPC 的行为、你睡着时的一句旁白、NPC 家里多出来的东西（爷爷桌上多了个削了一半的陀螺）。<strong>永远不用进度条。</strong></p>
 
-  <h3>6.4 任务系统</h3>
+  <h3>6.4 任务</h3>
   <p>不做"任务列表"，做"事情"。没有感叹号、没有箭头、没有导航线。</p>
-
   <ul class="plain">
-    <li><strong>主线（约 30 个节点）</strong>：章节推进用。触发方式是"时间到了 + 你在场"，而不是"去找某人接任务"。</li>
-    <li><strong>支线（约 60 个）</strong>：村民的请求。由 NPC 台词触发——奶奶说"缸里没水了"，这就是一个任务。</li>
-    <li><strong>日常（无限）</strong>：每天刷新的小事。喂鸡、扫院子、打水、写作业。</li>
+    <li><strong>主线（约 26 个节点）</strong>：章节推进。触发方式是"时间到了 + 你在场"，不是"去找某人接任务"。</li>
+    <li><strong>支线（约 50 个）</strong>：村民的请求。由 NPC 台词触发——奶奶说"缸里没水了"，这就是一件事。</li>
+    <li><strong>日常（无限）</strong>：扫院子、压水、喂鸡、拾柴、写作业。</li>
   </ul>
 
   <div class="note">
     <b>隐性任务的妙处</b>
-    奶奶说"缸里没水了"，你可以不管。晚上回来，水缸是满的——她自己挑的。但她腰不好，第二天会躺在床上起不来，然后你就要自己做一天饭。<strong>这就是惩罚：不是扣分，是让世界变麻烦。</strong>玩家会自己学会去挑水。
+    奶奶说"缸里没水了"，你可以不管。晚上回来水缸是满的——她自己压的。但她腰不好，第二天躺在炕上起不来，然后你要自己做一天饭。<strong>这就是惩罚：不是扣分，是让世界变麻烦。</strong>玩家会自己学会去压水。
   </div>
 
-  <h3>6.5 奖励与收集</h3>
+  <h3>6.5 收集与念想</h3>
   <ul class="plain">
-    <li><b>实物收集</b>：玻璃球（有图鉴，花的、猫眼的、大的小的）、糖纸、香烟盒（拍洋画用）、邮票、知了壳。</li>
-    <li><b>记忆收集</b>：一张照片、一句话、一段声音。解锁后进"回忆册"，可以随时翻看。这是通关后玩家最舍不得删的东西。</li>
-    <li><b>念想（成就）</b>：不用"成就"这个词，叫"念想"。比如"第一次自己做饭"、"第一次给奶奶买东西"、"六年全勤"、"一次没被老师罚站"、"在稻草堆上睡着"。</li>
+    <li><b>实物收集</b>：玻璃球（花的、猫眼的、大的小的，有图鉴）、烟盒（叠三角用）、糖纸、邮票、知了壳、好看的石头。</li>
+    <li><b>记忆收集</b>：一张照片、一句话、一段声音。解锁后进"回忆册"，随时可翻。这是通关后玩家最舍不得删的东西。</li>
+    <li><b>念想（成就）</b>：不叫成就，叫念想。"第一次自己做饭"、"第一次给奶奶买东西"、"在房顶睡着过"、"一年全勤"、"一次没被老师罚站"。</li>
   </ul>
 </section>
 
-<!-- ============ 7 ============ -->
 <section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2>小游戏库</h2></div>
+  <div class="sec-head"><span class="sec-num">07</span><h2>小游戏库（30+）</h2></div>
 
-  <p>你要的"小时候的游戏"全在这一章。设计原则有三条：<strong>单个 30 秒到 3 分钟、失败代价极小、随时可以退出</strong>。它们不是独立游戏，是嵌在世界里的"可玩物件"——看见皮筋就能跳，不想跳就走开。</p>
+  <p>原则：<strong>单个 30 秒到 3 分钟、失败代价极小、随时可以退出</strong>。它们不是独立游戏，是嵌在世界里的"可玩物件"——看见皮筋就能跳，不想跳就走开。</p>
 
-  <h3>A 组 · 童年游戏（28 个里的主力）</h3>
+  <h3>A 组 · 童年游戏</h3>
   <table>
-    <thead><tr><th style="width:18%">游戏</th><th style="width:22%">玩法</th><th>设计要点</th></tr></thead>
+    <thead><tr><th style="width:16%">游戏</th><th style="width:24%">玩法</th><th>要点</th></tr></thead>
     <tbody>
-      <tr><td><b>打弹珠</b></td><td>物理弹射，瞄准 + 力度</td><td>弹珠会滚，地面有泥地/水泥地两种摩擦。赢来的弹珠进图鉴。</td></tr>
-      <tr><td><b>拍洋画</b></td><td>时机 + 力度，把画片扇翻面</td><td>手掌弯成碗状拍地，画面有"啪"的震屏。</td></tr>
-      <tr><td><b>跳皮筋</b></td><td>节奏点击，跟着童谣踩点</td><td>童谣是真实的地方版本（"马兰开花二十一"），节奏错了绊脚。</td></tr>
-      <tr><td><b>丢沙包</b></td><td>躲避，左右横移</td><td>两个人从两边丢，中间的人躲。被砸中换人。</td></tr>
-      <tr><td><b>跳房子</b></td><td>精准投掷 + 单脚跳</td><td>用瓦片或粉笔画的格子，每村画法不一样。</td></tr>
-      <tr><td><b>滚铁环</b></td><td>平衡操作，控制方向与速度</td><td>铁钩推铁环，倒了就重来。跑起来很有速度感。</td></tr>
-      <tr><td><b>打陀螺</b></td><td>抽打时机 + 碰撞</td><td>两种：木陀螺和"打不死"的铁陀螺。互相撞，看谁先停。</td></tr>
+      <tr><td><b>弹球</b></td><td>物理弹射，瞄准 + 力度</td><td>弹珠会滚，泥地和水泥地摩擦不同。赢来的进图鉴。</td></tr>
+      <tr><td><b>拍洋画</b></td><td>时机 + 力度，把画片扇翻面</td><td>手掌弯成碗状拍地，有"啪"的震屏。烟盒叠的三角也归这一类。</td></tr>
+      <tr><td><b>跳皮筋</b></td><td>节奏点击，跟童谣踩点</td><td>童谣用真实版本（"马兰开花二十一"），节奏错了绊脚。</td></tr>
+      <tr><td><b>丢沙包</b></td><td>躲避，左右横移</td><td>两人从两头丢，中间躲，被砸中换人。</td></tr>
+      <tr><td><b>跳房子</b></td><td>精准投掷 + 单脚跳</td><td>用瓦片或粉笔画的格子，每个村画法不一样。</td></tr>
+      <tr><td><b>滚铁环</b></td><td>平衡操作，控制方向与速度</td><td>铁钩推铁环，倒了就重来，跑起来很有速度感。</td></tr>
+      <tr><td><b>抽尜尜</b></td><td>抽打时机 + 碰撞</td><td>木陀螺，鞭子抽。冬天在冰上抽，能转很久。</td></tr>
+      <tr><td><b>打尜</b></td><td>击打 + 抛物线</td><td>一截削尖的木棍，用木板敲起来再打远。比谁打得远。</td></tr>
       <tr><td><b>老鹰捉小鸡</b></td><td>追逐，母鸡挡</td><td>一群人跟在母鸡后面甩尾巴，最欢乐的群体游戏。</td></tr>
-      <tr><td><b>捉迷藏</b></td><td>潜行 + 躲藏</td><td>利用了整张地图的复杂度，稻草堆、猪圈、竹林都能藏。天黑后更好玩。</td></tr>
-      <tr><td><b>撞拐（斗鸡）</b></td><td>单腿碰撞对抗</td><td>抱起一条腿，撞倒对方。冬天的操场项目。</td></tr>
+      <tr><td><b>藏猫猫</b></td><td>潜行 + 躲藏</td><td>用上整张地图的复杂度：柴火垛、猪圈、房顶、玉米地都能藏。</td></tr>
+      <tr><td><b>撞拐</b></td><td>单腿碰撞对抗</td><td>抱起一条腿互相撞，冬天操场上的项目，男生必玩。</td></tr>
       <tr><td><b>翻花绳</b></td><td>解谜，把绳子翻成图案</td><td>"面条""牛眼""降落伞"，翻错了就散。</td></tr>
-      <tr><td><b>打水漂</b></td><td>角度 + 力度，看谁弹得多</td><td>河边的午后，一个瓦片能弹七下。</td></tr>
+      <tr><td><b>摔泥巴</b></td><td>造型 + 破坏</td><td>挖胶泥捏成碗，摔在地上炸开，对方要拿泥来补。</td></tr>
+      <tr><td><b>打水漂</b></td><td>角度 + 力度</td><td>水坑边，一个瓦片能弹七下。</td></tr>
     </tbody>
   </table>
 
-  <h3>B 组 · 自然与农活</h3>
+  <h3>B 组 · 农活与自然</h3>
   <table>
-    <thead><tr><th style="width:18%">玩法</th><th style="width:22%">机制</th><th>设计要点</th></tr></thead>
+    <thead><tr><th style="width:16%">玩法</th><th style="width:24%">机制</th><th>要点</th></tr></thead>
     <tbody>
-      <tr><td><b>摸鱼 / 钓龙虾</b></td><td>耐心 + 时机（拉杆的瞬间）</td><td>夏季主要收入之一。龙虾用一根线拴着蚯蚓就能钓。</td></tr>
-      <tr><td><b>抓知了 / 粘蜻蜓</b></td><td>潜行 + 时机</td><td>竹竿头上抹桐油或蛛网，慢慢靠近。喘气太响会飞走。</td></tr>
-      <tr><td><b>捅马蜂窝</b></td><td>风险事件</td><td>会被蛰，掉体力、脸肿一天（NPC 会笑你）。高风险高"故事"。</td></tr>
-      <tr><td><b>弹弓打枣</b></td><td>瞄准 + 抛物线</td><td>打下来的枣归你，打到邻居家会被骂。</td></tr>
-      <tr><td><b>插秧 / 割稻</b></td><td>节奏重复，讲究"手感"</td><td>连续命中节奏会有"顺手"状态，速度越来越快。农活本身也要好玩。</td></tr>
-      <tr><td><b>晒谷翻场</b></td><td>简单劳动 + 天气</td><td>突然下雨要抢收，这是全村出动的大场面。</td></tr>
-      <tr><td><b>赶鸭子 / 放牛</b></td><td>引导 + 耐心</td><td>牛会自己走，你要跟着。可以骑。</td></tr>
+      <tr><td><b>拾麦穗</b></td><td>探索 + 收集</td><td>麦假的核心活动。拾够一捆能换钱，或者交给学校（真的有过）。</td></tr>
+      <tr><td><b>看场 / 晒麦</b></td><td>守夜 + 天气</td><td>在场院上看着麦子，防雨防鸡。晚上睡在麦秸垛旁边。</td></tr>
+      <tr><td><b>烧麦穗</b></td><td>时机 + 剥</td><td>麦收时在地头烧一把麦穗，搓出麦粒吃，满嘴黑。</td></tr>
+      <tr><td><b>掰棒子 / 剥棒子</b></td><td>节奏重复，讲"手感"</td><td>连续命中节奏进入"顺手"状态。晚上一家人坐在院里剥到半夜，是秋天的核心场景。</td></tr>
+      <tr><td><b>逮蚂蚱 / 捉蛐蛐</b></td><td>潜行 + 时机</td><td>玉米地里最好逮。逮到的蛐蛐可以斗。</td></tr>
+      <tr><td><b>粘知了</b></td><td>潜行 + 时机</td><td>竹竿头抹上洗面筋或蛛网，慢慢靠近。喘气太响会飞走。</td></tr>
+      <tr><td><b>掏鸟窝</b></td><td>攀爬 + 风险</td><td>上树掏，可能被大鸟啄，也可能摸到蛇（会吓一跳，不会死）。</td></tr>
+      <tr><td><b>烤红薯 / 烤玉米</b></td><td>挖坑 + 火候</td><td>在地里挖坑烧，烤糊了也好吃。</td></tr>
+      <tr><td><b>打枣</b></td><td>瞄准 + 抛物线</td><td>用竹竿打或弹弓打。打到邻居院里会被骂。</td></tr>
+      <tr><td><b>挖荠菜 / 撸槐花</b></td><td>探索 + 识别</td><td>认错野菜会被奶奶笑。槐花能蒸成"苦累"。</td></tr>
     </tbody>
   </table>
 
   <h3>C 组 · 学校</h3>
   <table>
-    <thead><tr><th style="width:18%">玩法</th><th style="width:22%">机制</th><th>设计要点</th></tr></thead>
+    <thead><tr><th style="width:16%">玩法</th><th style="width:24%">机制</th><th>要点</th></tr></thead>
     <tbody>
-      <tr><td><b>背书 / 默写</b></td><td>记忆小游戏</td><td>被点名站起来背《静夜思》，背错会被罚站。</td></tr>
-      <tr><td><b>珠算</b></td><td>计算</td><td>算盘珠子拨得响，算错了老师会用教鞭敲桌子。</td></tr>
+      <tr><td><b>背书 / 默写</b></td><td>记忆</td><td>被点名站起来背课文，背错罚站。冬天罚站在教室外面很冷。</td></tr>
+      <tr><td><b>珠算</b></td><td>计算</td><td>算错了老师用教鞭敲桌子。</td></tr>
       <tr><td><b>传纸条</b></td><td>潜行，躲老师视线</td><td>纸条要传到后排，老师会突然回头。</td></tr>
       <tr><td><b>抄作业</b></td><td>时间压力</td><td>早自习抄同桌的，老师走过来要马上盖住。</td></tr>
       <tr><td><b>水泥台乒乓球</b></td><td>简化对打</td><td>球拍是木板做的，球打瘪了用热水烫。</td></tr>
+      <tr><td><b>炉子值班</b></td><td>责任感</td><td>冬天教室中间生炉子，轮到你带玉米芯和煤球。生不着火要挨冻一上午。</td></tr>
     </tbody>
   </table>
 
-  <h3>D 组 · 节日与特殊事件</h3>
+  <h3>D 组 · 冬季节日</h3>
   <ul class="plain">
-    <li><b>放鞭炮 / 炸牛粪</b>——春节限定的"危险玩法"，有概率炸到自己。</li>
-    <li><b>舞龙 / 看戏</b>——观看型，站在人群里看，可以钻到前排。</li>
-    <li><b>赶集砍价</b>——对话博弈，学大人讨价还价。</li>
-    <li><b>偷西瓜</b>——潜行偷窃 + 被发现后逃跑，被抓住会被送到家门口，全村都知道。</li>
-    <li><b>露天电影</b>——全村搬凳子去看，可以坐在幕布背面看反的。</li>
+    <li><b>滑冰 / 自制冰车</b>——水坑结冰，坐着木板钉的冰车、拿两根铁棍撑。</li>
+    <li><b>抽冰尜</b>——在冰上抽陀螺，比谁转得久。</li>
+    <li><b>打雪仗 / 堆雪人</b>——分帮结派，有人专门做"弹药"。</li>
+    <li><b>放鞭炮 / 炸牛粪</b>——春节限定，有概率炸到自己。</li>
+    <li><b>赶集 / 套圈</b>——年底大集，套圈、看耍猴、吃驴肉火烧。</li>
+    <li><b>看露天电影</b>——场院上放，可以坐在幕布背面看反的。</li>
+    <li><b>杀年猪</b>——全村来看，你负责按住盆接血（会被吓到）。</li>
   </ul>
 </section>
 
-<!-- ============ 8 ============ -->
 <section id="s8">
-  <div class="sec-head"><span class="sec-num">08</span><h2>美术风格：怎么做到又好看又不卡</h2></div>
+  <div class="sec-head"><span class="sec-num">08</span><h2>美术：半写实 + 水彩 + 怀旧滤镜</h2></div>
 
-  <p>这是整份报告最需要说清楚的一章，因为它直接回答你那句"画质要好但不能卡"。</p>
+  <p>这是你定的方向，也是这款游戏最对的一条路。它由三层叠起来：<strong>真实的骨架、水彩的皮、记忆的空气</strong>。</p>
 
-  <blockquote>
-    <p><strong>结论：写实画面是最贵、最卡、最难做的路。风格化是唯一同时满足"好看"和"集显可跑"的方案。</strong></p>
-    <p>而且对这个题材，风格化不只是妥协——它是更准确的选择。你回忆里的夏天不是 4K 贴图的夏天，是过曝的、发白的、绿得发腻的夏天。</p>
-  </blockquote>
-
-  <h3>三条美术原则</h3>
   <div class="grid3">
-    <div class="card">
-      <h4>一 · 低多边形</h4>
-      <p>单模型 200–2000 面。用"造型"而不是"精度"来传达质感。瓦房的屋脊线、稻垛的锥形、竹林的疏密，这些形状比材质贴图更能唤起记忆。</p>
-    </div>
-    <div class="card">
-      <h4>二 · 卡通渲染</h4>
-      <p>Ramp / Toon 着色，2–3 阶色阶，不用 PBR。光照成本从"每像素算物理"降到"查一张渐变图"，性能直接省一半。</p>
-    </div>
-    <div class="card">
-      <h4>三 · 强色彩设计</h4>
-      <p>每个季节一套 LUT。夏天过饱和、晒得发白；冬天灰白配暖黄窗光。颜色要"记忆里的颜色"，不是"真实的颜色"。</p>
-    </div>
+    <div class="card"><h4>一 · 骨架半写实</h4><p>比例真实、透视真实、光影真实。房子的开间进深是对的，炕是能躺两个人的，门是双扇的，车辙是压出来的。<strong>不做卡通变形。</strong></p></div>
+    <div class="card"><h4>二 · 表皮水彩</h4><p>所有贴图手绘水彩：砖墙的斑驳、木门的裂纹、墙上的旧年画、褪色的春联。水彩的好处是"不精确"，而不精确正好等于<strong>记忆</strong>。</p></div>
+    <div class="card"><h4>三 · 空气怀旧</h4><p>全局后处理把它拉回 2000 年代老照片的质感：暖黄、低饱和、暗部提亮、轻微颗粒、边缘暗角、一点点偏色。</p></div>
   </div>
 
-  <h3>为什么这套方案好看</h3>
-  <p>因为好看的决定权在<strong>构图和颜色</strong>，不在多边形数量和贴图分辨率。参考这几个作品，它们全都是低配能跑的：</p>
-  <ul class="plain">
-    <li><b>A Short Hike</b>——低多边形 + 像素化边缘，集成显卡满帧，画面被无数人截图。</li>
-    <li><b>Gris</b>——纯色块 + 水彩，2D 但光影极其高级，手机都能跑。</li>
-    <li><b>Sable</b>——极简线条 + 大色块，Moebius 漫画风格。</li>
-    <li><b>Dordogne</b>——水彩手绘，全部是贴图，几乎没有实时计算。</li>
-    <li><b>Ooblets</b>——低模 + 明亮色，反例是它用了一点 PBR，但依然很轻。</li>
-  </ul>
+  <blockquote>
+    <p>三者叠加 = <strong>一张半写实的水彩老照片</strong>。</p>
+    <p>这套方向比纯低多边形更适合你的题材：低多边形会让人想到"独立游戏"，水彩 + 胶片会让人想到"我小时候"。</p>
+  </blockquote>
 
-  <h3>具体技术美术参数</h3>
+  <h3>为什么这套还能跑集显</h3>
+  <p>因为水彩天生"糊"。糊意味着不需要高分辨率贴图，不需要高模，不需要实时光照。这三件事恰好是显卡开销最大的三个地方。</p>
   <table>
     <thead><tr><th style="width:24%">项目</th><th style="width:26%">规格</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td>单场景三角面</td><td class="num">≤ 300k</td><td>整帧渲染量，含所有可见物体</td></tr>
-      <tr><td>角色模型</td><td class="num">800–2000 面</td><td>主角 + 骨骼 15–25 根，够用了</td></tr>
-      <tr><td>贴图</td><td class="num">512×512 为主</td><td>最高 1024，全部打进 1–2 张图集</td></tr>
-      <tr><td>材质数量</td><td class="num">≤ 20 种</td><td>每种材质一次 draw call 批次</td></tr>
-      <tr><td>光源</td><td class="num">1 方向光 + 烘焙</td><td>阴影只用 1 张 2048 的 shadowmap，或者干脆烘焙</td></tr>
-      <tr><td>后处理</td><td class="num">≤ 2 个 pass</td><td>色彩分级（LUT）+ 轻微渐晕，不做 SSAO / SSR / Bloom</td></tr>
-      <tr><td>植被</td><td class="num">InstancedMesh</td><td>一万株稻子 = 1 次 draw call，顶点着色器做风摆</td></tr>
-      <tr><td>水面</td><td class="num">简化</td><td>法线扰动 + 菲涅尔高光，不反射不折射</td></tr>
+      <tr><td>单场景三角面</td><td class="num">≤ 400k</td><td>比纯低模放宽，因为场景静止可合批</td></tr>
+      <tr><td>建筑模型</td><td class="num">1500–4000 面</td><td>够表达门楣、瓦垄、窗棂这些细节</td></tr>
+      <tr><td>角色模型</td><td class="num">1500–3000 面</td><td>骨骼 20–28 根</td></tr>
+      <tr><td>贴图</td><td class="num">512×512 为主</td><td>水彩本身是柔的，512 完全够；最高 1024</td></tr>
+      <tr><td>材质</td><td class="num">自研 toon-lambert</td><td>水彩贴图 + 2 阶柔光 + 边缘暗化。<strong>不做全 PBR</strong></td></tr>
+      <tr><td>光照</td><td class="num">烘焙 AO + 1 方向光</td><td>柔和阴影 1024，半球光补环境色</td></tr>
+      <tr><td>后处理</td><td class="num">4 个 pass，约 1.6ms</td><td>LUT 调色 → 胶片颗粒 → 暗角 → 极轻微色差</td></tr>
+      <tr><td>天空</td><td class="num">水彩渐变 + 手绘云</td><td>一张贴图，随季节换四张</td></tr>
+    </tbody>
+  </table>
+
+  <h3>怀旧滤镜的具体配方</h3>
+  <p>这是全游戏"味道"的关键，参数要一次调准，之后所有场景共用：</p>
+  <table>
+    <thead><tr><th style="width:20%">环节</th><th style="width:38%">做什么</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td>LUT 调色</td><td>暖黄偏移、饱和度 −15%、暗部提亮 +10%、高光轻微压缩</td><td>模拟胶片宽容度，让画面"软"下来</td></tr>
+      <tr><td>胶片颗粒</td><td>低强度动态噪声，暗部强高光弱</td><td>老照片的颗粒感，也让大片纯色不显得假</td></tr>
+      <tr><td>暗角</td><td>四角压暗 12%，范围柔和</td><td>把视线收到中间，模拟老镜头</td></tr>
+      <tr><td>色差</td><td>极轻微（1px 以内），只在边缘</td><td>廉价镜头的色散，增加年代感</td></tr>
+      <tr><td>雾</td><td>暖白色，远处的树和房子"化"进空气里</td><td>这就是水彩的"留白"</td></tr>
     </tbody>
   </table>
 
   <div class="warn">
-    <b>一个必须克制的诱惑</b>
-    不要加体积雾、不要加屏幕空间反射、不要加景深、不要加运动模糊。这四样是"集显杀手"，而且对这款游戏的画面提升极小。情绪靠构图和调色，不靠特效。
+    <b>必须克制的四件事</b>
+    体积雾、屏幕空间反射、景深、运动模糊。这四样是集显杀手，而水彩风格根本不需要它们——水彩画里没有反射。情绪靠构图和调色，不靠特效。
   </div>
+
+  <h3>参考</h3>
+  <p><b>完美的一天</b>（国内 90 年代小学生、绘本感）、<b>Dordogne</b>（水彩手绘）、<b>Firewatch</b>（半写实 + 强色彩 + 好构图）、<b>GRIS</b>（水彩质感）、<b>A Short Hike</b>（小而完整的低配榜样）。</p>
 </section>
 
-<!-- ============ 9 ============ -->
 <section id="s9">
   <div class="sec-head"><span class="sec-num">09</span><h2>技术方案</h2></div>
 
@@ -751,159 +591,142 @@
   <table>
     <thead><tr><th style="width:20%"></th><th style="width:26%">Three.js + Tauri 2</th><th style="width:27%">Godot 4</th><th>Unity WebGL</th></tr></thead>
     <tbody>
-      <tr><td><b>网页调试</b></td><td>秒级热更新（Vite HMR），改一行立刻看到</td><td>导出版本要等 20–60 秒，wasm 加载慢</td><td>导出要几分钟，调试地狱</td></tr>
-      <tr><td><b>Windows 安装包</b></td><td>10–20 MB（不含资源）</td><td>40–80 MB</td><td>30–50 MB</td></tr>
+      <tr><td><b>网页调试</b></td><td>秒级热更新（Vite HMR）</td><td>导出版本要等 20–60 秒</td><td>几分钟，调试地狱</td></tr>
+      <tr><td><b>Windows 安装包</b></td><td>10–20 MB</td><td>40–80 MB</td><td>30–50 MB</td></tr>
       <tr><td><b>集显性能</b></td><td>好（无引擎开销）</td><td>最好</td><td>一般</td></tr>
-      <tr><td><b>开发速度</b></td><td>中（要自己搭引擎层）</td><td>快（引擎齐全，有编辑器）</td><td>中</td></tr>
+      <tr><td><b>自定义后处理</b></td><td>极灵活（自己写着色器）</td><td>灵活</td><td>一般</td></tr>
       <tr><td><b>技能匹配</b></td><td>高（你的项目就是 Vite）</td><td>要学 GDScript</td><td>要学 C#</td></tr>
-      <tr><td><b>能不能发网页版</b></td><td>能，同一套代码直接部署</td><td>能，但体验差</td><td>能，但很重</td></tr>
+      <tr><td><b>发网页版</b></td><td>能，同一套代码</td><td>能，但体验差</td><td>能，但很重</td></tr>
     </tbody>
   </table>
 
-  <h3>9.2 推荐方案：Three.js + Vite + Tauri 2</h3>
-  <p>理由很直接，正好对上你提的三个诉求：</p>
+  <h3>9.2 推荐：Three.js + Vite + Tauri 2</h3>
   <ol class="steps">
-    <li><b>"调试的时候网页最好"</b> → Vite 开发服务器，改代码浏览器自动刷新，一秒都不用等。</li>
-    <li><b>"最终想搞成可以安装卸载的软件"</b> → Tauri 2 打包出真正的 <code>.msi</code> 和 <code>.exe</code>，有桌面图标、有安装向导、能在控制面板里正常卸载。</li>
-    <li><b>"集显就能玩"</b> → 没有引擎运行时开销，渲染成本完全由你自己的场景决定。同样的画面，Three.js 比 Unity WebGL 轻得多。</li>
+    <li><b>"调试的时候网页最好"</b> → Vite 开发服务器，改代码浏览器自动刷新。水彩滤镜这种要反复调参数的东西，热更新是救命功能。</li>
+    <li><b>"最终要能安装卸载"</b> → Tauri 2 打包出真正的 <code>.msi</code> 和 <code>.exe</code>，有桌面图标、安装向导、能在控制面板正常卸载。</li>
+    <li><b>"集显就能玩"</b> → 没有引擎运行时开销，渲染成本完全由自己的场景决定。</li>
   </ol>
 
-  <p>额外的好处：<b>开发阶段随时能发链接给朋友玩</b>。同一套代码，<code>npm run dev</code> 是本地调试，<code>npm run build</code> 是网页版，<code>tauri build</code> 是安装包。</p>
-
-  <h3>9.3 技术栈明细</h3>
+  <h3>9.3 技术栈</h3>
   <table>
-    <thead><tr><th style="width:22%">层</th><th style="width:26%">选型</th><th>备注</th></tr></thead>
+    <thead><tr><th style="width:20%">层</th><th style="width:28%">选型</th><th>备注</th></tr></thead>
     <tbody>
-      <tr><td>渲染</td><td>Three.js r170+</td><td>WebGL2；有条件再开 WebGPU 分支</td></tr>
-      <tr><td>构建</td><td>Vite 6 + TypeScript</td><td>你的工作区已经是 Vite 项目</td></tr>
-      <tr><td>物理</td><td>自研（胶囊体 + 高度/网格碰撞）</td><td>这类游戏不需要刚体堆叠，自研比 Rapier 快且轻</td></tr>
-      <tr><td>寻路</td><td>自研网格 A*</td><td>地图小，预生成导航网格即可</td></tr>
-      <tr><td>动画</td><td>AnimationMixer + 程序化</td><td>Mixamo 免费动作 + 少量程序化（呼吸、走路）</td></tr>
-      <tr><td>音频</td><td>Howler.js</td><td>环境音分层（蝉、风、水、广播）</td></tr>
+      <tr><td>渲染</td><td>Three.js r170+</td><td>WebGL2；后处理自己写 ShaderPass</td></tr>
+      <tr><td>构建</td><td>Vite 6 + TypeScript</td><td>工作区已经是 Vite 项目</td></tr>
+      <tr><td>物理</td><td>自研（胶囊体 + 高度/网格碰撞）</td><td>不需要刚体堆叠，自研比 Rapier 快且轻</td></tr>
+      <tr><td>寻路</td><td>自研网格 A*</td><td>地图小，预生成导航网格</td></tr>
+      <tr><td>动画</td><td>AnimationMixer + 程序化</td><td>Mixamo 免费动作 + 程序化（呼吸、走路）</td></tr>
+      <tr><td>音频</td><td>Howler.js</td><td>环境音分层（蝉、风、广播、鸡叫）</td></tr>
       <tr><td>UI</td><td>原生 DOM + CSS</td><td>不引 React，省包体和启动时间</td></tr>
-      <tr><td>存档</td><td>IndexedDB（网页）/ Tauri fs（桌面）</td><td>JSON，带版本号，方便以后改结构</td></tr>
-      <tr><td>桌面壳</td><td>Tauri 2.x</td><td>用系统 WebView2，安装包 10 MB 级</td></tr>
+      <tr><td>存档</td><td>IndexedDB / Tauri fs</td><td>JSON + 版本号</td></tr>
+      <tr><td>桌面壳</td><td>Tauri 2.x</td><td>系统 WebView2，安装包 10 MB 级</td></tr>
     </tbody>
   </table>
 
-  <h3>9.4 从网页到安装包的路径</h3>
+  <h3>9.4 从网页到安装包</h3>
   <ol class="steps">
     <li><b>开发</b>：<code>npm run dev</code>，浏览器里跑，热更新。</li>
-    <li><b>分享测试</b>：<code>npm run build</code>，得到一个静态站点，丢到任意静态托管就能发链接。</li>
-    <li><b>打包桌面</b>：装 Rust + Tauri CLI，<code>npm run tauri build</code>，产出 <code>.msi</code> / <code>.exe</code>。</li>
-    <li><b>分发</b>：安装包放到 GitHub Releases，别人下载双击安装，跟普通软件一样。</li>
+    <li><b>分享测试</b>：<code>npm run build</code>，静态站点丢到任何托管就能发链接。</li>
+    <li><b>打包桌面</b>：<code>npm run tauri build</code> → <code>.msi</code> / <code>.exe</code>。</li>
+    <li><b>分发</b>：安装包放 GitHub Releases。</li>
   </ol>
 
   <div class="note">
-    <b>关于 Tauri 的一个注意点</b>
-    Tauri 依赖系统的 WebView2。Windows 10 1803 以后自带，Windows 7 需要另外装。如果你的目标玩家包括很老的机器，可以把 Electron 作为备选壳（代价是安装包 100 MB 起）。建议先做 Tauri，遇到兼容问题再兜底。
+    <b>注意点</b>
+    Tauri 依赖系统 WebView2。Win10 1803+ 自带，Win7 需另装。目标玩家若包括很老的机器，可把 Electron 作备选壳（代价是包体 100 MB 起）。先做 Tauri，遇兼容问题再兜底。
   </div>
-
-  <h3>9.5 备选方案</h3>
-  <p>如果你发现自己更想要"引擎给的现成东西"（场景编辑器、动画状态机、物理可视化、材质编辑器），那 <b>Godot 4</b> 是更省力的选择，代价是网页调试体验变差、要学 GDScript。<b>Babylon.js</b> 介于两者之间，比 Three.js 更"引擎化"，自带 Inspector 调试器，可以作为一个折中。</p>
 </section>
 
-<!-- ============ 10 ============ -->
 <section id="s10">
-  <div class="sec-head"><span class="sec-num">10</span><h2>性能预算与优化清单</h2></div>
+  <div class="sec-head"><span class="sec-num">10</span><h2>性能预算</h2></div>
 
   <p>目标：<strong>1080p / 60fps / Intel Iris Xe 或 UHD 620</strong>；更老的核显退到 720p / 30fps 也能玩。</p>
+  <p>一帧只有 16.67 毫秒。切开分配好，卡顿就不会发生——因为卡顿从来不是"某一帧太重"，而是"没算过账"。</p>
 
-  <p>一帧只有 16.67 毫秒。把它切开分配好，卡顿就不会发生——因为卡顿从来不是"某一帧太重"，而是"没算过账"。</p>
+  <table>
+    <thead><tr><th style="width:56%">模块</th><th>预算</th></tr></thead>
+    <tbody>
+      <tr><td>静态场景（建筑、地形，全合并）</td><td class="num">4.0 ms</td></tr>
+      <tr><td>植被与粒子（实例化）</td><td class="num">3.5 ms</td></tr>
+      <tr><td>角色与动画</td><td class="num">2.5 ms</td></tr>
+      <tr><td>物理与 NPC 行为</td><td class="num">2.0 ms</td></tr>
+      <tr><td>烘焙光照采样 + 水彩后处理（4 pass）</td><td class="num">2.0 ms</td></tr>
+      <tr><td>声音、界面、脚本</td><td class="num">1.4 ms</td></tr>
+      <tr><td>安全余量</td><td class="num">1.27 ms</td></tr>
+    </tbody>
+  </table>
 
   <h3>十二条优化清单</h3>
   <ol class="steps">
-    <li><b>静态合并。</b>所有建筑、地形、不动的道具，烘焙前合并成 1–3 个 mesh。<strong>整座村子 1 次 draw call。</strong></li>
-    <li><b>实例化。</b>稻子、草、石头、篱笆、瓦片，全部用 <code>InstancedMesh</code>。一万株稻子 = 1 次绘制。</li>
-    <li><b>图集。</b>所有小贴图打进 1–2 张 atlas，减少材质切换。</li>
-    <li><b>烘焙光照。</b>在 Blender 里烘 lightmap，运行时只采样不计算。这一条能省掉 60% 的光照开销。</li>
-    <li><b>LOD。</b>树 3 级、建筑 2 级，超过 80 米换低模，超过 200 米变公告板。</li>
-    <li><b>分块剔除。</b>100×100 米一个 chunk，视锥剔除 + 距离剔除 + 简单的遮挡剔除（房间/山体后面不画）。</li>
-    <li><b>对象池。</b>粒子、掉落物、临时 NPC，全部复用不新建。避免 GC 卡顿。</li>
-    <li><b>纹理压缩。</b>用 KTX2 / Basis Universal，显存占用省 4–6 倍，加载也更快。</li>
-    <li><b>不透明优先。</b>植被一律用 alphaTest 不用 alphaBlend，避免排序和过度绘制。</li>
-    <li><b>雾 + 近裁剪。</b>远裁剪面 300 米，用雾自然过渡，玩家看不出边界。</li>
-    <li><b>物理降频。</b>逻辑 30Hz，渲染 60Hz。角色碰撞用胶囊体 + 简化地形高度，不做精确三角面碰撞。</li>
-    <li><b>Worker 分流。</b>寻路、存档序列化、地形生成放 Web Worker，不占主线程。</li>
+    <li><b>静态合并。</b>建筑、地形、不动的道具合并成 1–3 个 mesh。<strong>整座村子 1 次 draw call。</strong></li>
+    <li><b>实例化。</b>麦子、玉米、草、砖堆、篱笆全用 <code>InstancedMesh</code>。一万株麦子 = 1 次绘制。</li>
+    <li><b>图集。</b>所有水彩贴图打进 1–2 张 atlas，减少材质切换。</li>
+    <li><b>烘焙光照。</b>Blender 里烘 lightmap，运行时只采样不计算。省掉 60% 光照开销。</li>
+    <li><b>LOD。</b>树 3 级、建筑 2 级，>80m 换低模，>200m 变公告板。</li>
+    <li><b>分块剔除。</b>100×100m 一个 chunk，视锥 + 距离 + 简单遮挡剔除。</li>
+    <li><b>对象池。</b>粒子、掉落物、临时 NPC 全复用，避免 GC 卡顿。</li>
+    <li><b>纹理压缩。</b>KTX2 / Basis Universal，显存省 4–6 倍。</li>
+    <li><b>不透明优先。</b>植被一律 alphaTest 不用 alphaBlend，避免排序和过度绘制。</li>
+    <li><b>雾 + 近裁剪。</b>远裁剪 300m，用暖白雾自然过渡（顺便完成水彩留白）。</li>
+    <li><b>物理降频。</b>逻辑 30Hz，渲染 60Hz。胶囊体 + 简化地形高度。</li>
+    <li><b>Worker 分流。</b>寻路、存档、地形生成放 Web Worker。</li>
   </ol>
 
-  <h3>画质档位</h3>
-  <p>三档只在三个地方变：<strong>渲染分辨率缩放</strong>（1.0 / 0.85 / 0.7）、<strong>阴影</strong>（开/关）、<strong>植被密度</strong>（100% / 60% / 30%）。美术风格和调色永远不变——这样低配玩家看到的画面"味道"是一样的，只是糊一点。</p>
-
   <div class="note">
-    <b>关于"卡顿"的真实原因</b>
-    大部分卡顿不是 GPU 不够，是 <strong>GC（垃圾回收）尖峰</strong>和<strong>着色器编译卡顿</strong>。前者靠对象池解决，后者靠启动时预编译所有材质（加个"正在生火…"的假加载界面，顺便做氛围）。这两件事做好了，帧率会非常稳。
+    <b>卡顿的真实原因</b>
+    大部分不是 GPU 不够，是 <strong>GC 尖峰</strong>和<strong>着色器编译卡顿</strong>。前者靠对象池，后者靠启动时预编译所有材质（顺便做个"正在生火…"的加载界面）。这两件事做好，帧率会非常稳。
   </div>
 </section>
 
-<!-- ============ 11 ============ -->
 <section id="s11">
-  <div class="sec-head"><span class="sec-num">11</span><h2>开发路线图</h2></div>
+  <div class="sec-head"><span class="sec-num">11</span><h2>路线图</h2></div>
 
-  <p>按业余时间每周 15 小时估算。这个估算的前提是"你一个人做"，如果中途能找到美术帮手，可以砍掉三分之一。</p>
+  <p>按业余每周 15 小时估算。</p>
 
   <table>
-    <thead><tr><th style="width:12%">阶段</th><th style="width:14%">周期</th><th style="width:30%">目标</th><th>验收标准</th></tr></thead>
+    <thead><tr><th style="width:10%">阶段</th><th style="width:12%">周期</th><th style="width:32%">目标</th><th>验收标准</th></tr></thead>
     <tbody>
-      <tr><td><b>M0</b></td><td class="num">2 周</td><td>技术验证</td><td>一个人物能在院子里走路、跑、跳，帧率稳定 60</td></tr>
+      <tr><td><b>M0</b></td><td class="num">2 周</td><td>技术验证</td><td>一个院子，人物能走跑跳，水彩滤镜出效果，稳定 60fps</td></tr>
       <tr><td><b>M1</b></td><td class="num">3 周</td><td>垂直切片：一个完整的"一天"</td><td>起床→上学→放学→晚饭→睡觉，含 2 个小游戏</td></tr>
-      <tr><td><b>M2</b></td><td class="num">4 周</td><td>春季章</td><td>开学、春耕、油菜花、3 个支线</td></tr>
-      <tr><td><b>M3</b></td><td class="num">5 周</td><td>夏季章（工作量最大）</td><td>双抢、下河、抓知了、露天电影、偷西瓜</td></tr>
-      <tr><td><b>M4</b></td><td class="num">4 周</td><td>秋季章</td><td>割稻、稻草人、开学、教师节</td></tr>
-      <tr><td><b>M5</b></td><td class="num">4 周</td><td>冬季 + 春节章（情感核心）</td><td>腊月忙年、除夕、初六离别</td></tr>
-      <tr><td><b>M6</b></td><td class="num">4 周</td><td>打磨</td><td>音频、存档、设置菜单、手柄支持</td></tr>
+      <tr><td><b>M2</b></td><td class="num">4 周</td><td>春季章</td><td>开学、浇地、放风筝、挖荠菜、3 个支线</td></tr>
+      <tr><td><b>M3</b></td><td class="num">5 周</td><td>麦假 + 暑假（工作量最大）</td><td>拾麦穗、看场、麦秸垛、钻玉米地、水坑游泳、房顶睡觉</td></tr>
+      <tr><td><b>M4</b></td><td class="num">4 周</td><td>秋收章</td><td>掰棒子、剥棒子、晒玉米、打枣、种冬麦</td></tr>
+      <tr><td><b>M5</b></td><td class="num">5 周</td><td>冬季 + 春节章（情感核心）</td><td>储白菜、滑冰、杀年猪、除夕、初六离别</td></tr>
+      <tr><td><b>M6</b></td><td class="num">4 周</td><td>打磨</td><td>音频、存档、设置、手柄</td></tr>
       <tr><td><b>M7</b></td><td class="num">2 周</td><td>打包发布</td><td>Tauri 安装包、GitHub Release、试玩版上 itch.io</td></tr>
     </tbody>
   </table>
 
-  <p>合计约 <strong>28 周</strong>，实际会拖到 8–14 个月。这不是打击你，是让你有心理准备：3D 游戏最大的人力成本不在代码，在美术资源和内容量。</p>
+  <p>合计约 <strong>29 周</strong>，实际会拖到 8–14 个月。3D 游戏最大的人力成本不在代码，在美术资源和内容量。</p>
 
-  <h3>最重要的建议：先做 M1，然后立刻发出去</h3>
-  <p>不要等到六章做完才给别人看。做完"一个完整的农村孩子的一天"，就发到 itch.io 或群里让人玩。这一步能救你两次：一是验证"这个感觉对不对"，二是拿到继续做下去的动力。</p>
+  <div class="note">
+    <b>最重要的建议：先做 M1，然后立刻发出去</b>
+    不要等一年做完才给人看。做完"一个完整的农村孩子的一天"就发到 itch.io 或群里。这一步能救你两次：验证"感觉对不对"，以及拿到继续做下去的动力。
+  </div>
 </section>
 
-<!-- ============ 12 ============ -->
 <section id="s12">
   <div class="sec-head"><span class="sec-num">12</span><h2>风险与取舍</h2></div>
 
   <table>
-    <thead><tr><th style="width:26%">风险</th><th style="width:34%">为什么危险</th><th>怎么破</th></tr></thead>
+    <thead><tr><th style="width:24%">风险</th><th style="width:32%">为什么危险</th><th>怎么破</th></tr></thead>
     <tbody>
-      <tr><td><b>内容量爆炸</b></td><td>一个季节要做的场景、NPC 行为、事件、对白，远超预期</td><td>先做透"一天"，再复制到四季。复用率做到 70%</td></tr>
-      <tr><td><b>3D 角色动画</b></td><td>手 K 动画是专业活，一个人做不完</td><td>用 Mixamo 免费动作库 + 低模角色；实在不行就做极简"木偶"风格</td></tr>
-      <tr><td><b>做完了没人玩</b></td><td>没有宣发，发布即沉底</td><td>先发一日试玩版；在小红书/B站记录开发过程，边做边攒人</td></tr>
-      <tr><td><b>情感表达做作</b></td><td>过度煽情会毁掉题材</td><td>少写台词，多写细节。所有台词删掉三分之一再删三分之一</td></tr>
-      <tr><td><b>中文渲染</b></td><td>字体文件大，中文断行麻烦</td><td>字体子集化（只打包用到的字），提前定死所有文案</td></tr>
-      <tr><td><b>做一半放弃</b></td><td>这是最大的风险，比技术难多了</td><td>每周固定产出一点可玩的东西，保持"它在长大"的感觉</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<!-- ============ 13 ============ -->
-<section id="s13">
-  <div class="sec-head"><span class="sec-num">13</span><h2>需要你拍板的五件事</h2></div>
-
-  <p>下面五个问题会决定后面所有的具体设计。你定了，我就能往下做详细方案。</p>
-
-  <table>
-    <thead><tr><th style="width:8%">#</th><th style="width:26%">问题</th><th>我的建议</th></tr></thead>
-    <tbody>
-      <tr><td class="num">01</td><td><b>哪个省、哪个年代？</b></td><td>建议 2000–2010 年，南方丘陵（湖南／江西／广西／皖南）。这决定瓦房的形制、庄稼种类、方言、物价和流行歌。</td></tr>
-      <tr><td class="num">02</td><td><b>主角叫什么？男孩女孩？</b></td><td>建议男孩，名字用单字或土名（石头、小满、阿禾）。玩家可以改名。</td></tr>
-      <tr><td class="num">03</td><td><b>六年全做，还是先做一年？</b></td><td>强烈建议先做一年（一年级），六年作为后续 DLC 或续作规划。</td></tr>
-      <tr><td class="num">04</td><td><b>美术风格三选一</b></td><td>低多边形卡通（推荐，最好做、最省性能）／ 水彩手绘（最贴合记忆，但全靠贴图，工作量更大）／ 像素（最省，但 3D 感弱）。</td></tr>
-      <tr><td class="num">05</td><td><b>基调是治愈还是带苦涩？</b></td><td>建议 7:3。日常温暖治愈，但离别和爷爷奶奶变老的部分不回避。苦的部分让甜的部分更甜。</td></tr>
+      <tr><td><b>水彩贴图工作量大</b></td><td>手绘贴图最耗时，一个人画不完整个村子</td><td>程序化生成水彩质感（噪声 + 边缘晕染 shader），只手绘关键物件（门、年画、春联、奖状）</td></tr>
+      <tr><td><b>3D 角色动画</b></td><td>手 K 动画是专业活</td><td>Mixamo 免费动作库 + 程序化（呼吸、待机）；实在不行做极简木偶风</td></tr>
+      <tr><td><b>内容量爆炸</b></td><td>一年四季的场景、NPC 行为、事件、对白，远超预期</td><td>先做透"一天"，再复制到四季，复用率做到 70%</td></tr>
+      <tr><td><b>情感表达做作</b></td><td>过度煽情会毁掉题材</td><td>少写台词，多写细节。所有台词删掉三分之二</td></tr>
+      <tr><td><b>北方细节出错</b></td><td>农时、方言、物件搞错会很出戏</td><td>以你的记忆为准。我写完你逐条挑错，比查资料准</td></tr>
+      <tr><td><b>做一半放弃</b></td><td>最大的风险</td><td>每周固定产出一点可玩的东西，保持"它在长大"的感觉</td></tr>
     </tbody>
   </table>
 
-  <h3>名字的备选</h3>
-  <p>现在用的是《瓦房》。另外几个方向供参考：</p>
+  <h3>名字备选</h3>
   <ul class="plain">
-    <li><b>《瓦房》</b>——最具体，一个物件扛起全部记忆。副标题可以叫"一个留守儿童的六年"。</li>
-    <li><b>《灶火》</b>——温度感最强，指向奶奶和晚饭。</li>
-    <li><b>《晒谷场》</b>——最像"村庄公共空间"，指向玩耍和集体。</li>
+    <li><b>《瓦房》</b>——最具体，一个物件扛起全部记忆。当前采用。</li>
+    <li><b>《麦假》</b>——北方农村小学特有的农忙假，极有辨识度，一年里最好的十天。</li>
+    <li><b>《场院》</b>——全村的公共客厅，打麦、晒粮、放电影、孩子撒野的地方。</li>
     <li><b>《正月初六》</b>——最锋利，直接指向离别那天。</li>
-    <li><b>《我们村的夏天》</b>——最温和，最好卖。</li>
+    <li><b>《棒子面粥》</b>——最日常，最暖。</li>
   </ul>
 
   <div class="divider">· · ·</div>
@@ -912,7 +735,7 @@
 </main>
 
 <footer>
-  《瓦房》Game Design Document v0.1 · 2026.12<br>
+  《瓦房》Game Design Document v0.2 · 冀中平原 · 2026.12<br>
   本文件为立项草案，所有数值与结构在开发中都会调整。
 </footer>
 
