@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>瓦房 · M0</title>
+<title>瓦房</title>
 <style>
   :root { color-scheme: dark; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -20,26 +20,92 @@
     background: radial-gradient(ellipse 78% 78% at 50% 48%, transparent 52%, rgba(58, 44, 30, .22) 100%);
   }
 
-  #hud {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 14px 18px 16px;
-    display: flex; align-items: flex-end; justify-content: space-between;
-    color: #f3ead9; font-size: 12px; line-height: 1.7;
+  #vitals {
+    position: absolute; left: 20px; top: 18px; z-index: 4;
+    display: flex; flex-direction: column; gap: 7px;
+    opacity: 0; transition: opacity .8s ease .4s;
     pointer-events: none;
-    text-shadow: 0 1px 3px rgba(0,0,0,.55);
-    opacity: 0; transition: opacity .6s ease .3s;
+  }
+  #vitals.show { opacity: 1; }
+  .vital { display: flex; align-items: center; gap: 9px; }
+  .vital .k {
+    font-size: 11px; color: rgba(246, 238, 224, .68);
+    width: 26px; letter-spacing: .14em; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+  .vital .bar {
+    width: 104px; height: 2.5px; border-radius: 2px;
+    background: rgba(246, 238, 224, .10);
+    overflow: hidden; box-shadow: 0 0 0 .5px rgba(0,0,0,.28);
+  }
+  .vital .bar i { display: block; height: 100%; width: 50%; border-radius: 2px; transition: width .35s ease; }
+  #v-stamina { background: #86ab63; }
+  #v-hunger  { background: #d3894f; }
+  #v-thirst  { background: #6fa6c7; }
+  #v-mood    { background: #d78e9c; }
+
+  #clock {
+    position: absolute; right: 20px; top: 16px; z-index: 4; text-align: right;
+    opacity: 0; transition: opacity .8s ease .4s; pointer-events: none;
+  }
+  #clock.show { opacity: 1; }
+  #clock b {
+    display: block; font-size: 17px; font-weight: 400; letter-spacing: .08em;
+    color: #f7efe1; font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px rgba(0,0,0,.65);
+  }
+  #clock span {
+    display: block; font-size: 10.5px; letter-spacing: .18em;
+    color: rgba(246, 238, 224, .55); margin-top: 2px;
+  }
+  #clock .phase { color: rgba(246, 238, 224, .78); font-style: normal; }
+  #clock i { font-style: normal; }
+
+  #act {
+    position: absolute; left: 50%; bottom: 25%; transform: translate(-50%, 8px);
+    z-index: 5; display: flex; align-items: center; gap: 9px;
+    padding: 8px 16px 8px 10px; border-radius: 999px;
+    background: rgba(28, 24, 18, .62); backdrop-filter: blur(8px);
+    border: 1px solid rgba(246, 238, 224, .14);
+    opacity: 0; transition: opacity .16s ease, transform .16s ease;
+    pointer-events: none;
+  }
+  #act.show { opacity: 1; transform: translate(-50%, 0); }
+  #act kbd {
+    font-family: inherit; font-size: 11px; font-weight: 500;
+    color: #2a231b; background: #f2e8d4;
+    border-radius: 4px; padding: 3px 7px; letter-spacing: .04em;
+  }
+  #act span { font-size: 13.5px; color: #f7efe1; letter-spacing: .06em; }
+
+  #toast {
+    position: absolute; left: 50%; top: 21%; transform: translate(-50%, -6px);
+    z-index: 6; max-width: 70%;
+    font-size: 14.5px; line-height: 1.95; color: #f7efe1; text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,.75);
+    opacity: 0; transition: opacity .5s ease, transform .5s ease;
+    pointer-events: none; letter-spacing: .04em;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #hud {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+    padding: 14px 20px 16px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    color: #f3ead9; font-size: 11.5px; line-height: 1.7;
+    pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.6);
+    opacity: 0; transition: opacity .8s ease .4s;
   }
   #hud.show { opacity: 1; }
-  #hud .left b { font-weight: 500; letter-spacing: .12em; font-size: 13px; }
-  #hud .left span { display: block; opacity: .72; }
-  #hud .right { text-align: right; font-variant-numeric: tabular-nums; opacity: .8; }
+  #hud .left b { font-weight: 500; letter-spacing: .22em; font-size: 12.5px; }
+  #hud .left span { display: block; opacity: .58; margin-top: 2px; font-size: 11px; }
+  #hud .right { text-align: right; font-variant-numeric: tabular-nums; opacity: .6; font-size: 10.5px; }
 
   #hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    color: #f3ead9; font-size: 13px; letter-spacing: .18em;
-    background: rgba(28, 24, 19, .55); backdrop-filter: blur(6px);
-    padding: 10px 20px; border-radius: 999px;
-    opacity: 0; transition: opacity .4s; pointer-events: none;
+    color: #f3ead9; font-size: 13px; letter-spacing: .2em;
+    background: rgba(28, 24, 19, .5); backdrop-filter: blur(6px);
+    padding: 10px 22px; border-radius: 999px;
+    opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 7;
   }
   #hint.show { opacity: 1; }
 
@@ -51,8 +117,8 @@
   }
   #loading.done { opacity: 0; pointer-events: none; }
   #loading .t { font-size: 34px; letter-spacing: .5em; text-indent: .5em; font-weight: 300; }
-  #loading .s { font-size: 12px; letter-spacing: .3em; opacity: .55; }
-  #loading .bar { width: 180px; height: 1px; background: rgba(217,204,180,.18); overflow: hidden; }
+  #loading .s { font-size: 11px; letter-spacing: .3em; opacity: .5; }
+  #loading .bar { width: 180px; height: 1px; background: rgba(217, 204, 180, .16); overflow: hidden; }
   #loading .bar i { display: block; height: 100%; width: 30%; background: #d9ccb4; animation: sweep 1.4s ease-in-out infinite; }
   @keyframes sweep {
     0% { transform: translateX(-100%); }
@@ -62,13 +128,28 @@
 </head>
 <body>
   <div id="app"></div>
-
   <div id="vignette"></div>
+
+  <div id="vitals">
+    <div class="vital"><span class="k">体力</span><div class="bar"><i id="v-stamina"></i></div></div>
+    <div class="vital"><span class="k">肚子</span><div class="bar"><i id="v-hunger"></i></div></div>
+    <div class="vital"><span class="k">渴</span><div class="bar"><i id="v-thirst"></i></div></div>
+    <div class="vital"><span class="k">心情</span><div class="bar"><i id="v-mood"></i></div></div>
+  </div>
+
+  <div id="clock">
+    <b id="clock-time">06:20</b>
+    <span>第 <i id="clock-day">1</i> 天 · <i class="phase" id="clock-phase">清晨</i></span>
+  </div>
+
+  <div id="act"><kbd>E</kbd><span id="act-text"></span></div>
+
+  <div id="toast"></div>
 
   <div id="hud">
     <div class="left">
       <b>瓦 房</b>
-      <span>WASD 走 · Shift 跑 · 空格 跳 · 拖动鼠标看</span>
+      <span>WASD 走 · Shift 跑 · 空格 跳 · E 互动 · 鼠标转视角</span>
     </div>
     <div class="right" id="stats"></div>
   </div>

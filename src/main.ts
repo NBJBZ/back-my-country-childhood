@@ -7,6 +7,10 @@ import { timeUniform } from './world/materials'
 import { buildVegetation } from './world/vegetation'
 import { buildProps } from './world/props'
 import { buildCreatures } from './world/creatures'
+import { GameState } from './game/state'
+import { GameClock, computeSun } from './game/time'
+import { InteractionSystem } from './game/interaction'
+import { playMarbles } from './game/minigames/marbles'
 
 const app = document.getElementById('app')!
 const hud = document.getElementById('hud')!
@@ -91,7 +95,7 @@ fill.position.set(13, 7, -15)
 scene.add(fill)
 
 // ---------------------------------------------------------------- 太阳
-const sunDir = sun.position.clone().normalize()
+const sunDir = new THREE.Vector3().copy(sun.position).normalize()
 
 function makeSunGlowTexture(): THREE.CanvasTexture {
   const S = 256
@@ -145,6 +149,182 @@ const player = new Player()
 player.setPosition(0, 6.2, Math.PI)
 scene.add(player.root)
 
+// ---------------------------------------------------------------- 游戏状态
+const state = new GameState()
+const gameClock = new GameClock()
+const interaction = new InteractionSystem()
+/** 弹珠、对话这类模态界面打开时，屏蔽移动输入 */
+let modalOpen = false
+
+const toastEl = document.getElementById('toast')!
+let toastTimer = 0
+/** 屏幕中央的一句旁白。这个游戏的叙事主要靠它，不靠弹窗。 */
+function say(text: string, ms = 2800) {
+  toastEl.textContent = text
+  toastEl.classList.add('show')
+  window.clearTimeout(toastTimer)
+  toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), ms)
+}
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+
+// ---------------------------------------------------------------- 可交互的东西
+// 位置对应院子里的实物。半径给得宽松一点，走过去就能碰到。
+interaction.addAll([
+  {
+    id: 'vat',
+    position: V(4.4, 0.6, 5.4),
+    radius: 1.5,
+    label: () => (state.thirst > 12 ? '喝一瓢水' : '看看水缸'),
+    onInteract: () => {
+      if (state.thirst > 12) {
+        state.drink(52)
+        state.addMood(1)
+        say('井水凉，喝下去打了个激灵。')
+        state.note('喝了水')
+      } else {
+        say('水缸里的水照见你的脸，晃来晃去。')
+      }
+    },
+  },
+  {
+    id: 'well',
+    position: V(6.2, 0.6, 7.6),
+    radius: 1.6,
+    label: () => (state.stamina > 20 ? '压一桶水' : '没劲了'),
+    onInteract: () => {
+      state.spendStamina(9)
+      state.drink(40)
+      say('压了半天才出水，先出来的那点浑，后面才清。')
+      state.note('压了一桶水')
+    },
+  },
+  {
+    id: 'jujube',
+    position: V(-7.6, 1.2, 5),
+    radius: 1.9,
+    label: () => '打枣',
+    onInteract: () => {
+      const lucky = Math.random() < 0.55
+      if (lucky) {
+        state.addMood(5)
+        state.addMoney(0.2)
+        say('一竿子下去落了一地，捡了满满一兜。挑最红的那个吃了，甜。')
+        state.note('打了枣')
+      } else {
+        state.addMood(1)
+        say('敲了半天，只掉下来几个青的，涩。')
+      }
+    },
+  },
+  {
+    id: 'hens',
+    position: V(8.9, 0.6, 8.2),
+    radius: 1.7,
+    label: () => '喂鸡',
+    onInteract: () => {
+      state.addMood(4)
+      state.spendStamina(3)
+      say('撒了一把谷子，鸡扑棱着翅膀抢，那只黑的总是抢得最凶。')
+      state.note('喂了鸡')
+    },
+  },
+  {
+    id: 'stone-table',
+    position: V(-3.4, 0.8, 2.2),
+    radius: 1.7,
+    label: () => '坐下歇会儿',
+    onInteract: () => {
+      state.rest(22)
+      gameClock.minutes += 25
+      say('石桌被晒得温热。坐着不动，听见墙外有人推着车过去。')
+      state.note('在石桌坐了一会儿')
+    },
+  },
+  {
+    id: 'threshold',
+    position: V(0, 0.4, -3.4),
+    radius: 1.4,
+    label: () => '坐在门槛上',
+    onInteract: () => {
+      state.rest(12)
+      state.addMood(3)
+      gameClock.minutes += 18
+      say('坐在门槛上，正好能看见整个院子。奶奶说你小时候就在这儿等她回来。')
+      state.note('坐了门槛')
+    },
+  },
+  {
+    id: 'haystack',
+    position: V(-8.8, 1.2, 0.5),
+    radius: 1.8,
+    label: () => '爬上去',
+    onInteract: () => {
+      state.spendStamina(12)
+      state.addMood(7)
+      gameClock.minutes += 20
+      say('柴火垛有点扎，但躺上去软。天上的云走得特别快，你数到第十七朵就睡着了。')
+      state.note('爬了柴火垛')
+    },
+  },
+  {
+    id: 'jars',
+    position: V(-3.2, 0.5, -3.5),
+    radius: 1.5,
+    label: () => '掀开坛子看看',
+    onInteract: () => {
+      say('腌的萝卜，一股酸味冲上来。盖子得盖严，不然奶奶要说。')
+      state.addMood(1)
+    },
+  },
+  {
+    id: 'dog',
+    position: V(-8.5, 0.4, 6.9),
+    radius: 1.8,
+    label: () => '摸摸它',
+    onInteract: () => {
+      state.addMood(6)
+      say('它抬头看了你一眼，尾巴在地上扫了两下，又趴回去了。')
+      state.note('摸了摸狗')
+    },
+  },
+  {
+    id: 'front-door',
+    position: V(0, 1.0, -3.9),
+    radius: 1.5,
+    label: () => '推门进屋',
+    onInteract: () => {
+      say('门轴吱呀一声。屋里暗，能看见炕沿和挂着的蚊帐。')
+      state.note('进了屋')
+    },
+  },
+  {
+    id: 'marbles',
+    position: V(1.6, 0.15, 7.6),
+    radius: 1.7,
+    label: () => (modalOpen ? null : '蹲下打弹珠'),
+    onInteract: () => {
+      if (modalOpen) return
+      modalOpen = true
+      gameClock.paused = true
+      say('这是你的玻璃球，那颗猫眼的是最宝贝的。')
+      playMarbles(1).then((r) => {
+        modalOpen = false
+        gameClock.paused = false
+        if (r.win) {
+          state.addMood(6)
+          state.addMoney(0.1)
+          say(`赢了 ${r.score} 颗。揣兜里，回头藏床底下。`)
+          state.note('赢了弹珠')
+        } else {
+          state.addMood(-2)
+          say('输了。下次得瞄得准一点。')
+        }
+      })
+    },
+  },
+])
+
 // ---------------------------------------------------------------- 后处理
 const fx = new WatercolorRenderer(
   renderer,
@@ -196,7 +376,21 @@ function updateCamera(dt: number, snap = false) {
 /** 太阳的屏幕位置，喂给体积光 */
 const sunScreenPoint = new THREE.Vector3()
 function updateSun() {
+  // 一天里太阳会自己走：清晨在东边低处发橙，晌午在头顶发白，傍晚西沉
+  const s = computeSun(gameClock.hourFloat)
+  sunDir.set(s.dir[0], s.dir[1], s.dir[2]).normalize()
+
+  sun.position.copy(sunDir).multiplyScalar(34)
+  sun.color.setRGB(s.color[0], s.color[1], s.color[2])
+  sun.intensity = s.intensity
+
+  scene.environmentIntensity = 0.16 + s.ambient * 0.85
+  hemi.intensity = 0.1 + s.daylight * 0.14
+  fill.intensity = 0.07 + s.daylight * 0.12
+
   sunSprite.position.copy(camera.position).addScaledVector(sunDir, 130)
+  sunSprite.material.opacity = s.daylight > 0.03 ? 0.9 : 0.22
+
   camera.updateMatrixWorld()
   sunScreenPoint
     .copy(camera.position)
@@ -251,6 +445,7 @@ let locked = false
 window.addEventListener('keydown', (e) => {
   keys.add(e.code)
   if (e.code === 'Space') e.preventDefault()
+  if (e.code === 'KeyE' && !e.repeat) interaction.interact()
 })
 window.addEventListener('keyup', (e) => {
   keys.delete(e.code)
@@ -290,6 +485,13 @@ window.addEventListener('pointermove', (e) => {
 })
 
 function readInput() {
+  if (modalOpen) {
+    input.forward = 0
+    input.right = 0
+    input.run = false
+    input.jump = false
+    return
+  }
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0)
   const r = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0)
   input.forward = f
@@ -321,8 +523,15 @@ function tick() {
   readInput()
   player.update(dt, input, camState.yaw, colliders, courtyard.bounds)
   creatures.update(dt, elapsed)
+
+  // 时间只在玩家行动时流逝——发呆的时候钟不走
+  gameClock.advance(dt)
+  state.update(dt, gameClock.hoursThisFrame(dt))
+  interaction.update(player.position)
+
   updateCamera(dt)
   updateSun()
+  updateHud(dt)
   renderer.info.reset()
   fx.render()
 
@@ -356,6 +565,52 @@ function updateStats() {
   stats.innerHTML = `${Math.round(fps)} fps · ${calls} draw call · ${(tris / 1000).toFixed(0)}k 面`
 }
 
+const hudEl = {
+  stamina: document.getElementById('v-stamina')!,
+  hunger: document.getElementById('v-hunger')!,
+  thirst: document.getElementById('v-thirst')!,
+  mood: document.getElementById('v-mood')!,
+  time: document.getElementById('clock-time')!,
+  day: document.getElementById('clock-day')!,
+  phase: document.getElementById('clock-phase')!,
+  act: document.getElementById('act')!,
+  actText: document.getElementById('act-text')!,
+}
+
+const phaseNames: Record<string, string> = {
+  dawn: '清晨',
+  morning: '上午',
+  noon: '晌午',
+  afternoon: '下午',
+  dusk: '傍晚',
+  night: '夜里',
+}
+
+let hudAcc = 0
+function updateHud(dt: number) {
+  hudAcc += dt
+  if (hudAcc < 0.12) return
+  hudAcc = 0
+
+  // 四条都做成「越满越好」：肚子和渴显示的是剩余量
+  hudEl.stamina.style.width = `${state.stamina}%`
+  hudEl.hunger.style.width = `${100 - state.hunger}%`
+  hudEl.thirst.style.width = `${100 - state.thirst}%`
+  hudEl.mood.style.width = `${state.mood}%`
+
+  hudEl.time.textContent = gameClock.hhmm
+  hudEl.day.textContent = String(gameClock.day)
+  hudEl.phase.textContent = phaseNames[gameClock.phase] ?? ''
+
+  const label = interaction.label
+  if (label) {
+    hudEl.actText.textContent = label
+    hudEl.act.classList.add('show')
+  } else {
+    hudEl.act.classList.remove('show')
+  }
+}
+
 function applySize() {
   const w = window.innerWidth
   const h = window.innerHeight
@@ -378,6 +633,8 @@ function boot() {
   loading.classList.add('done')
   hud.classList.add('show')
   hint.classList.add('show')
+  document.getElementById('vitals')!.classList.add('show')
+  document.getElementById('clock')!.classList.add('show')
   clock.start()
   requestAnimationFrame(tick)
 }
