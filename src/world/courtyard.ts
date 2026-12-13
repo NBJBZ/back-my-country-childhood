@@ -179,6 +179,13 @@ export function buildCourtyard(): CourtyardResult {
     batcher.add(new THREE.BoxGeometry(T + 0.14, capH, Z * 2 + 0.2), brickMat, M(X, WALL_H + capH / 2, 0))
   }
 
+  // 院墙的碰撞：南墙留出门洞，玩家才能从门楼走出去
+  colliders.push({ minX: -X, maxX: X, minZ: -Z - 0.25, maxZ: -Z + 0.25 })
+  colliders.push({ minX: -X, maxX: -1.75, minZ: Z - 0.25, maxZ: Z + 0.25 })
+  colliders.push({ minX: 1.75, maxX: X, minZ: Z - 0.25, maxZ: Z + 0.25 })
+  colliders.push({ minX: -X - 0.25, maxX: -X + 0.25, minZ: -Z, maxZ: Z })
+  colliders.push({ minX: X - 0.25, maxX: X + 0.25, minZ: -Z, maxZ: Z })
+
   // ---- 正房（北房，三间）----
   {
     const W = 12
@@ -266,10 +273,17 @@ export function buildCourtyard(): CourtyardResult {
     batcher.add(new THREE.BoxGeometry(0.5, GH, 0.6), brickMat, M(GW / 2, GH / 2, gz))
     // 门楼顶
     batcher.add(gableRoofGeo(GW + 0.8, 1.5, 0.55), roofMat, M(0, GH, gz))
-    // 两扇门
-    for (const dx of [-0.72, 0.72]) {
-      batcher.add(new THREE.BoxGeometry(1.4, 2.3, 0.09), woodMat, M(dx, 1.15, gz))
-    }
+    // 两扇门：往里开着，人能进出
+    batcher.add(
+      new THREE.BoxGeometry(1.4, 2.3, 0.09),
+      woodMat,
+      new THREE.Matrix4().makeRotationY(1.28).premultiply(M(-1.52, 1.15, gz - 0.56)),
+    )
+    batcher.add(
+      new THREE.BoxGeometry(1.4, 2.3, 0.09),
+      woodMat,
+      new THREE.Matrix4().makeRotationY(-1.28).premultiply(M(1.52, 1.15, gz - 0.56)),
+    )
     // 门环
     for (const dx of [-0.2, 0.2]) {
       const ring = new THREE.TorusGeometry(0.09, 0.018, 6, 10)

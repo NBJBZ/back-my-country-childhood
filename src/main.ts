@@ -56,7 +56,7 @@ app.appendChild(renderer.domElement)
 const scene = new THREE.Scene()
 const skyTex = makeSkyTexture()
 scene.background = skyTex
-scene.fog = new THREE.Fog(0xe6e0cf, 24, 78)
+scene.fog = new THREE.Fog(0xe6e0cf, 45, 210)
 
 // 环境光照（IBL）：用天空图生成一张环境贴图。
 // 这一步是「真实感」的关键——砖墙、土地、瓦片都会真实地接收到天光，
@@ -68,7 +68,7 @@ scene.environment = envTarget.texture
 scene.environmentIntensity = 0.4
 pmrem.dispose()
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 220)
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 420)
 
 // 光：下午四点的斜光。天光由 IBL 负责，这里只要一盏太阳和一盏很弱的补光。
 const hemi = new THREE.HemisphereLight(0xcfe4f2, 0xb8a688, 0.16)
@@ -78,12 +78,12 @@ const sun = new THREE.DirectionalLight(0xffe0ab, 4.3)
 sun.position.set(-17, 11, 14)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
-sun.shadow.camera.left = -16
-sun.shadow.camera.right = 16
-sun.shadow.camera.top = 16
-sun.shadow.camera.bottom = -16
+sun.shadow.camera.left = -38
+sun.shadow.camera.right = 38
+sun.shadow.camera.top = 38
+sun.shadow.camera.bottom = -38
 sun.shadow.camera.near = 1
-sun.shadow.camera.far = 58
+sun.shadow.camera.far = 96
 sun.shadow.bias = -0.0006
 sun.shadow.normalBias = 0.025
 sun.shadow.radius = 4
@@ -146,6 +146,9 @@ scene.add(creatures.group)
 // 玩家要同时被院子和道具挡住
 const colliders = courtyard.colliders.concat(props.colliders)
 
+/** 整个村子的活动范围 */
+const WORLD_BOUNDS = { minX: -175, maxX: 175, minZ: -155, maxZ: 145 }
+
 const player = new Player()
 player.setPosition(0, 6.2, Math.PI)
 scene.add(player.root)
@@ -170,6 +173,11 @@ function say(text: string, ms = 2800) {
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
+/** 动作做到位之后再结算，不然水还没到嘴边就解渴了 */
+function after(ms: number, fn: () => void) {
+  window.setTimeout(fn, ms)
+}
+
 // ---------------------------------------------------------------- 可交互的东西
 // 位置对应院子里的实物。半径给得宽松一点，走过去就能碰到。
 interaction.addAll([
@@ -180,11 +188,15 @@ interaction.addAll([
     label: () => (state.thirst > 12 ? '喝一瓢水' : '看看水缸'),
     onInteract: () => {
       if (state.thirst > 12) {
-        state.drink(52)
-        state.addMood(1)
-        say('井水凉，喝下去打了个激灵。')
-        state.note('喝了水')
+        player.playAction('drink', 1.9)
+        after(950, () => {
+          state.drink(52)
+          state.addMood(1)
+          say('井水凉，喝下去打了个激灵。')
+          state.note('喝了水')
+        })
       } else {
+        player.playAction('squat', 0.5, true)
         say('水缸里的水照见你的脸，晃来晃去。')
       }
     },
@@ -195,10 +207,13 @@ interaction.addAll([
     radius: 1.6,
     label: () => (state.stamina > 20 ? '压一桶水' : '没劲了'),
     onInteract: () => {
-      state.spendStamina(9)
-      state.drink(40)
-      say('压了半天才出水，先出来的那点浑，后面才清。')
-      state.note('压了一桶水')
+      player.playAction('swing', 1.7)
+      after(700, () => {
+        state.spendStamina(9)
+        state.drink(40)
+        say('压了半天才出水，先出来的那点浑，后面才清。')
+        state.note('压了一桶水')
+      })
     },
   },
   {
@@ -207,16 +222,19 @@ interaction.addAll([
     radius: 1.9,
     label: () => '打枣',
     onInteract: () => {
-      const lucky = Math.random() < 0.55
-      if (lucky) {
-        state.addMood(5)
-        state.addMoney(0.2)
-        say('一竿子下去落了一地，捡了满满一兜。挑最红的那个吃了，甜。')
-        state.note('打了枣')
-      } else {
-        state.addMood(1)
-        say('敲了半天，只掉下来几个青的，涩。')
-      }
+      player.playAction('swing', 1.6)
+      after(650, () => {
+        const lucky = Math.random() < 0.55
+        if (lucky) {
+          state.addMood(5)
+          state.addMoney(0.2)
+          say('一竿子下去落了一地，捡了满满一兜。挑最红的那个吃了，甜。')
+          state.note('打了枣')
+        } else {
+          state.addMood(1)
+          say('敲了半天，只掉下来几个青的，涩。')
+        }
+      })
     },
   },
   {
@@ -225,10 +243,13 @@ interaction.addAll([
     radius: 1.7,
     label: () => '喂鸡',
     onInteract: () => {
-      state.addMood(4)
-      state.spendStamina(3)
-      say('撒了一把谷子，鸡扑棱着翅膀抢，那只黑的总是抢得最凶。')
-      state.note('喂了鸡')
+      player.playAction('swing', 1.2)
+      after(520, () => {
+        state.addMood(4)
+        state.spendStamina(3)
+        say('撒了一把谷子，鸡扑棱着翅膀抢，那只黑的总是抢得最凶。')
+        state.note('喂了鸡')
+      })
     },
   },
   {
@@ -237,10 +258,13 @@ interaction.addAll([
     radius: 1.7,
     label: () => '坐下歇会儿',
     onInteract: () => {
-      state.rest(22)
-      gameClock.minutes += 25
-      say('石桌被晒得温热。坐着不动，听见墙外有人推着车过去。')
-      state.note('在石桌坐了一会儿')
+      player.playAction('sit', 0.7, true)
+      after(450, () => {
+        state.rest(22)
+        gameClock.minutes += 25
+        say('石桌被晒得温热。坐着不动，听见墙外有人推着车过去。')
+        state.note('在石桌坐了一会儿')
+      })
     },
   },
   {
@@ -249,11 +273,14 @@ interaction.addAll([
     radius: 1.4,
     label: () => '坐在门槛上',
     onInteract: () => {
-      state.rest(12)
-      state.addMood(3)
-      gameClock.minutes += 18
-      say('坐在门槛上，正好能看见整个院子。奶奶说你小时候就在这儿等她回来。')
-      state.note('坐了门槛')
+      player.playAction('sit', 0.7, true)
+      after(450, () => {
+        state.rest(12)
+        state.addMood(3)
+        gameClock.minutes += 18
+        say('坐在门槛上，正好能看见整个院子。奶奶说你小时候就在这儿等她回来。')
+        state.note('坐了门槛')
+      })
     },
   },
   {
@@ -262,11 +289,15 @@ interaction.addAll([
     radius: 1.8,
     label: () => '爬上去',
     onInteract: () => {
-      state.spendStamina(12)
-      state.addMood(7)
-      gameClock.minutes += 20
-      say('柴火垛有点扎，但躺上去软。天上的云走得特别快，你数到第十七朵就睡着了。')
-      state.note('爬了柴火垛')
+      player.playAction('climb', 1.7)
+      after(1000, () => {
+        player.playAction('lie', 1.0, true)
+        state.spendStamina(12)
+        state.addMood(7)
+        gameClock.minutes += 20
+        say('柴火垛有点扎，但躺上去软。天上的云走得特别快，你数到第十七朵就睡着了。')
+        state.note('爬了柴火垛')
+      })
     },
   },
   {
@@ -275,8 +306,11 @@ interaction.addAll([
     radius: 1.5,
     label: () => '掀开坛子看看',
     onInteract: () => {
-      say('腌的萝卜，一股酸味冲上来。盖子得盖严，不然奶奶要说。')
-      state.addMood(1)
+      player.playAction('squat', 0.55, true)
+      after(320, () => {
+        say('腌的萝卜，一股酸味冲上来。盖子得盖严，不然奶奶要说。')
+        state.addMood(1)
+      })
     },
   },
   {
@@ -285,9 +319,12 @@ interaction.addAll([
     radius: 1.8,
     label: () => '摸摸它',
     onInteract: () => {
-      state.addMood(6)
-      say('它抬头看了你一眼，尾巴在地上扫了两下，又趴回去了。')
-      state.note('摸了摸狗')
+      player.playAction('squat', 0.55, true)
+      after(320, () => {
+        state.addMood(6)
+        say('它抬头看了你一眼，尾巴在地上扫了两下，又趴回去了。')
+        state.note('摸了摸狗')
+      })
     },
   },
   {
@@ -296,8 +333,11 @@ interaction.addAll([
     radius: 1.5,
     label: () => '推门进屋',
     onInteract: () => {
-      say('门轴吱呀一声。屋里暗，能看见炕沿和挂着的蚊帐。')
-      state.note('进了屋')
+      player.playAction('point', 0.9)
+      after(200, () => {
+        say('门轴吱呀一声。屋里暗，能看见炕沿和挂着的蚊帐。')
+        state.note('进了屋')
+      })
     },
   },
   {
@@ -309,10 +349,12 @@ interaction.addAll([
       if (marblesOpen) return
       marblesOpen = true
       gameClock.paused = true
+      player.playAction('squat', 0.5, true)
       say('这是你的玻璃球，那颗猫眼的是最宝贝的。')
       playMarbles(1).then((r) => {
         marblesOpen = false
         gameClock.paused = false
+        player.stopAction()
         if (r.win) {
           state.addMood(6)
           state.addMoney(0.1)
@@ -343,7 +385,7 @@ const fx = new WatercolorRenderer(
 const camState = {
   yaw: 0,
   pitch: 0.24,
-  dist: 5.4,
+  dist: 5.9,
   current: new THREE.Vector3(0, 3, 12),
   target: new THREE.Vector3(),
 }
@@ -367,8 +409,8 @@ function updateCamera(dt: number, snap = false) {
   const desired = camState.target.clone().addScaledVector(dir, d)
 
   // 别跑出院子（院墙没有 collider，用边界兜住）
-  desired.x = THREE.MathUtils.clamp(desired.x, courtyard.bounds.minX - 0.2, courtyard.bounds.maxX + 0.2)
-  desired.z = THREE.MathUtils.clamp(desired.z, courtyard.bounds.minZ - 0.2, courtyard.bounds.maxZ + 0.2)
+  desired.x = THREE.MathUtils.clamp(desired.x, WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX)
+  desired.z = THREE.MathUtils.clamp(desired.z, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ)
   desired.y = Math.max(desired.y, 0.55)
 
   if (snap) camState.current.copy(desired)
@@ -526,7 +568,7 @@ function tick() {
 
   timeUniform.value = elapsed
   readInput()
-  player.update(dt, input, camState.yaw, colliders, courtyard.bounds)
+  player.update(dt, input, camState.yaw, colliders, WORLD_BOUNDS)
   creatures.update(dt, elapsed)
   npcs.update(dt, player.position)
   modalOpen = marblesOpen || npcs.dialogue.isOpen
