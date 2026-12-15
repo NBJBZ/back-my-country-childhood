@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>瓦房</title>
 <style>
   :root { color-scheme: dark; }
@@ -11,6 +11,8 @@
   body {
     font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-user-select: none; user-select: none;
+    touch-action: none; -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
   }
   #app { position: absolute; inset: 0; }
   #app canvas { display: block; width: 100%; height: 100%; }
@@ -44,7 +46,7 @@
   #v-mood    { background: #d78e9c; }
 
   #clock {
-    position: absolute; right: 20px; top: 16px; z-index: 4; text-align: right;
+    position: absolute; right: 20px; top: 160px; z-index: 4; text-align: right;
     opacity: 0; transition: opacity .8s ease .4s; pointer-events: none;
   }
   #clock.show { opacity: 1; }
@@ -83,7 +85,7 @@
     font-size: 14.5px; line-height: 1.95; color: #f7efe1; text-align: center;
     text-shadow: 0 2px 10px rgba(0,0,0,.75);
     opacity: 0; transition: opacity .5s ease, transform .5s ease;
-    pointer-events: none; letter-spacing: .04em;
+    pointer-events: none; letter-spacing: .04em; white-space: pre-line;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -99,6 +101,114 @@
   #hud .left b { font-weight: 500; letter-spacing: .22em; font-size: 12.5px; }
   #hud .left span { display: block; opacity: .58; margin-top: 2px; font-size: 11px; }
   #hud .right { text-align: right; font-variant-numeric: tabular-nums; opacity: .6; font-size: 10.5px; }
+
+  #wanted {
+    position: absolute; right: 20px; top: 232px; z-index: 4; text-align: right;
+    opacity: 0; transition: opacity .3s ease; pointer-events: none;
+  }
+  #wanted.show { opacity: 1; }
+  #wanted b {
+    display: block; font-size: 17px; font-weight: 400; letter-spacing: .22em;
+    color: #e0a24a; text-shadow: 0 1px 6px rgba(0,0,0,.75);
+  }
+  #wanted.high b { color: #d0603e; }
+  #wanted span {
+    display: block; font-size: 10px; letter-spacing: .18em;
+    color: rgba(246, 238, 224, .6); margin-top: 1px;
+  }
+
+  #bag {
+    position: absolute; left: 20px; bottom: 66px; z-index: 4;
+    display: flex; gap: 7px; flex-wrap: wrap; max-width: 330px;
+    opacity: 0; transition: opacity .3s ease; pointer-events: none;
+  }
+  #bag.show { opacity: 1; }
+  #bag span {
+    font-size: 11px; letter-spacing: .1em; color: #f3ead9;
+    background: rgba(28, 24, 18, .55);
+    border: 1px solid rgba(246, 238, 224, .12);
+    border-radius: 999px; padding: 3px 9px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  }
+
+  #quests {
+    position: absolute; left: 20px; top: 148px; z-index: 4; width: 250px;
+    display: flex; flex-direction: column; gap: 9px;
+    opacity: 0; transition: opacity .6s ease; pointer-events: none;
+  }
+  #quests.show { opacity: 1; }
+  #quests .q { border-left: 2px solid rgba(216, 184, 120, .55); padding-left: 9px; }
+  #quests .q b {
+    display: block; font-size: 10.5px; font-weight: 500; letter-spacing: .18em;
+    color: #d8b878; text-shadow: 0 1px 3px rgba(0,0,0,.65);
+  }
+  #quests .q span {
+    font-size: 12px; line-height: 1.55; color: #f3ead9;
+    text-shadow: 0 1px 3px rgba(0,0,0,.65);
+  }
+  #quests .q-empty {
+    font-size: 11px; letter-spacing: .14em;
+    color: rgba(246, 238, 224, .48); text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  }
+
+  #minimap {
+    position: absolute; right: 20px; top: 16px; z-index: 4;
+    width: 132px; height: 132px; border-radius: 50%;
+    opacity: 0; transition: opacity .8s ease .4s; pointer-events: none;
+    box-shadow: 0 4px 18px rgba(0,0,0,.45);
+  }
+  #minimap.show { opacity: 1; }
+
+  /* 兜里的钱贴在地图左边，和地图圆心中线对齐 */
+  #money {
+    position: absolute; right: 168px; top: 72px; z-index: 4; text-align: right;
+    font-size: 11.5px; letter-spacing: .12em; color: rgba(246, 238, 224, .74);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6);
+    opacity: 0; transition: opacity .8s ease .4s; pointer-events: none;
+  }
+  #money.show { opacity: 1; }
+
+  #bigmap {
+    position: absolute; inset: 0; z-index: 25; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(20, 17, 13, .82);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  #bigmap.show { display: flex; }
+  #bigmap .bm-panel {
+    width: min(880px, calc(100vw - 56px));
+    padding: 16px 18px 18px;
+    background: rgba(29, 25, 19, .95);
+    border: 1px solid rgba(217, 204, 180, .2);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55);
+  }
+  #bigmap .bm-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 12px; color: #f3ead9;
+    font-size: 13px; letter-spacing: .24em;
+  }
+  #bigmap .bm-top span {
+    font-size: 10.5px; letter-spacing: .16em; opacity: .5;
+    cursor: pointer; padding: 8px 10px; margin: -8px -10px;
+  }
+  #bigmap .bm-body { display: flex; gap: 18px; align-items: flex-start; }
+  #bigmap-canvas {
+    width: min(56vh, 520px); height: min(56vh, 520px);
+    border-radius: 8px; background: #efe5cc; flex: none;
+  }
+  #bigmap .bm-side {
+    flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 13px;
+    color: #f3ead9;
+  }
+  #bigmap .bm-quest { border-left: 2px solid rgba(216, 184, 120, .55); padding-left: 9px; }
+  #bigmap .bm-quest b {
+    display: block; font-size: 10.5px; font-weight: 500;
+    letter-spacing: .16em; color: #d8b878; margin-bottom: 2px;
+  }
+  #bigmap .bm-quest span { font-size: 12.5px; line-height: 1.6; opacity: .9; }
+  #bigmap .bm-empty { font-size: 12px; line-height: 1.9; opacity: .55; }
 
   #hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -124,6 +234,58 @@
     0% { transform: translateX(-100%); }
     100% { transform: translateX(400%); }
   }
+
+  /* ---------- 手机 / 窄屏：HUD 让位给摇杆和按钮 ---------- */
+  @media (max-width: 720px) {
+    #vitals { left: 12px; top: 10px; gap: 5px; }
+    .vital { gap: 6px; }
+    .vital .k { font-size: 10px; width: 22px; letter-spacing: .1em; }
+    .vital .bar { width: 72px; height: 2px; }
+
+    #clock { right: 12px; top: 108px; }
+    #clock b { font-size: 15px; }
+    #clock span { font-size: 9.5px; letter-spacing: .12em; margin-top: 1px; }
+
+    #wanted { right: 12px; top: 168px; }
+    #wanted b { font-size: 14px; }
+
+    #quests { left: 12px; top: 104px; width: 152px; gap: 7px; }
+    #quests .q b { font-size: 9.5px; letter-spacing: .12em; }
+    #quests .q span { font-size: 11px; line-height: 1.45; }
+
+    #minimap { right: 12px; top: 8px; width: 92px; height: 92px; }
+    #money { right: 114px; top: 46px; font-size: 10.5px; letter-spacing: .08em; }
+    #bag { left: 12px; bottom: 154px; max-width: 176px; gap: 5px; }
+    #bag span { font-size: 10px; padding: 2px 7px; }
+
+    #act { bottom: 33%; padding: 6px 12px 6px 12px; }
+    #act span { font-size: 12.5px; }
+    #toast { max-width: 84%; top: 22%; font-size: 13px; line-height: 1.8; }
+    #hud { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); font-size: 10.5px; }
+    #hud .left b { font-size: 11px; letter-spacing: .16em; }
+    #hud .left span { display: none; }
+    #hint { font-size: 12px; padding: 8px 16px; letter-spacing: .14em; }
+
+    #loading .t { font-size: 26px; }
+    #loading .s { font-size: 10px; }
+
+    #bigmap .bm-panel {
+      width: calc(100vw - 24px); max-height: calc(100vh - 24px);
+      padding: 12px 12px 14px; overflow-y: auto;
+    }
+    #bigmap .bm-body { flex-direction: column; gap: 12px; }
+    #bigmap-canvas {
+      width: min(78vw, 42vh); height: min(78vw, 42vh);
+      margin: 0 auto;
+    }
+    #bigmap .bm-side { min-width: 0; }
+  }
+
+  /* ---------- 触屏专属：没有键盘提示，互动提示换成按钮 ---------- */
+  body.touch #act kbd { display: none; }
+  body.touch #act { padding-left: 14px; }
+  body.touch #hud .right { display: none; }
+  body.touch #hint { display: none !important; }
 </style>
 </head>
 <body>
@@ -139,8 +301,17 @@
 
   <div id="clock">
     <b id="clock-time">06:20</b>
+    <span id="clock-date">腊月初一 · 腊月</span>
     <span>第 <i id="clock-day">1</i> 天 · <i class="phase" id="clock-phase">清晨</i></span>
   </div>
+
+  <div id="money">兜里 0.0 元</div>
+
+  <div id="wanted"><b id="wanted-stars">☆☆☆</b><span id="wanted-label">村里还没人注意你</span></div>
+
+  <div id="quests"></div>
+  <div id="bag"></div>
+  <canvas id="minimap" width="336" height="336"></canvas>
 
   <div id="act"><kbd>E</kbd><span id="act-text"></span></div>
 
@@ -149,9 +320,19 @@
   <div id="hud">
     <div class="left">
       <b>瓦 房</b>
-      <span>WASD 走 · Shift 跑 · 空格 跳 · E 互动 · 鼠标转视角</span>
+      <span>WASD 走 · Shift 跑 · 空格 跳 · E 互动 · Q 扔石头 · V 视角 · Tab 地图 · F 全屏 · ESC 菜单</span>
     </div>
     <div class="right" id="stats"></div>
+  </div>
+
+  <div id="bigmap">
+    <div class="bm-panel">
+      <div class="bm-top"><b>瓦房村 · 地图</b><span id="bigmap-close">Tab 关闭</span></div>
+      <div class="bm-body">
+        <canvas id="bigmap-canvas" width="600" height="600"></canvas>
+        <div class="bm-side" id="bigmap-side"></div>
+      </div>
+    </div>
   </div>
 
   <div id="hint">点击画面开始</div>

@@ -214,6 +214,17 @@ export class Player {
   private actionWeight = 0
   /** 正在播动作（锁移动） */
   private actionLock = false
+  /** 上一次 sin(walkPhase) 的符号，用来判断脚落地 */
+  private stepSign = 0
+
+  // ---- 给音效用的钩子，不设就是静音 ----
+  /** 脚落在地上，参数是跑步权重 0~1 */
+  onFootstep?: (run: number) => void
+  onJump?: () => void
+  /** 落地，参数是落地力度 0~1 */
+  onLand?: (strength: number) => void
+  /** 开始播一个动作 */
+  onAction?: (name: ActionName) => void
 
   constructor() {
     this.root.name = 'player'
@@ -328,6 +339,17 @@ export class Player {
     return new THREE.Vector3(this.root.position.x, this.y, this.root.position.z)
   }
 
+  /** 存档要记朝向，重新进游戏时脸朝哪边得一样 */
+  get facingAngle(): number {
+    return this.facing
+  }
+
+  /** 只改朝向，不动位置（第一/第三视角切换时用） */
+  setFacing(angle: number) {
+    this.facing = angle
+    this.root.rotation.y = angle
+  }
+
   get busy(): boolean {
     return this.actionLock
   }
@@ -347,6 +369,7 @@ export class Player {
   playAction(name: ActionName, dur = 1.2, hold = false) {
     this.action = { name, t: 0, dur, hold }
     this.actionLock = !hold
+    this.onAction?.(name)
   }
 
   stopAction() {
@@ -395,10 +418,14 @@ export class Player {
     if (input.jump && this.onGround && !locked) {
       this.vy = JUMP_SPEED
       this.onGround = false
+      this.onJump?.()
     }
     this.vy -= GRAVITY * dt
     this.y += this.vy * dt
     if (this.y <= 0) {
+      if (!this.onGround && this.vy < -1.5) {
+        this.onLand?.(Math.min(1, -this.vy / JUMP_SPEED))
+      }
       if (!this.onGround && this.vy < -3) this.landingSquash = Math.min(0.5, -this.vy * 0.05)
       this.y = 0
       this.vy = 0
@@ -433,6 +460,13 @@ export class Player {
     if (moving) this.walkPhase += dt * (7.5 + runBlend * 4.5)
     else this.walkPhase += dt * 2
     this.idleTime += dt
+
+    // 脚落地：sin(walkPhase) 每过一次零点就是一步，节拍完全跟着腿走
+    const sign = Math.sin(this.walkPhase) >= 0 ? 1 : -1
+    if (sign !== this.stepSign) {
+      this.stepSign = sign
+      if (moving && this.onGround) this.onFootstep?.(runBlend)
+    }
 
     this.landingSquash *= Math.pow(0.001, dt)
 

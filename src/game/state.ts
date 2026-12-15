@@ -30,6 +30,39 @@ export class GameState {
   /** 今天做过的事，用来生成一句话的总结 */
   deeds: string[] = []
 
+  /** 跨天的零碎记录：爷爷见了几回、有没有答应过什么事 */
+  flags: Record<string, number> = {}
+
+  reset() {
+    this.stamina = 100
+    this.hunger = 28
+    this.thirst = 22
+    this.mood = 72
+    this.money = 0
+    this.distanceWalked = 0
+    this.deeds = []
+    this.flags = {}
+  }
+
+  restore(stats: StatsSnapshot, flags: Record<string, number>, deeds: string[]) {
+    this.stamina = clamp(stats.stamina)
+    this.hunger = clamp(stats.hunger)
+    this.thirst = clamp(stats.thirst)
+    this.mood = clamp(stats.mood)
+    this.money = Math.max(0, stats.money)
+    this.flags = { ...flags }
+    this.deeds = [...deeds]
+    this.distanceWalked = 0
+  }
+
+  getFlag(key: string): number {
+    return this.flags[key] ?? 0
+  }
+
+  setFlag(key: string, value: number) {
+    this.flags[key] = value
+  }
+
   update(dtReal: number, gameHours: number) {
     // 饥饿与口渴随游戏时间缓慢上涨
     this.hunger = clamp(this.hunger + gameHours * 4.2)

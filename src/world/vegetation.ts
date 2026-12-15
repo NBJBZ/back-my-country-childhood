@@ -346,6 +346,16 @@ export function buildVegetation(): THREE.Group {
 
   b.build(group, true, true)
 
+  // 季节系统要改草色：把克隆出来的这几份材质交给外面，换季时直接改 color
+  group.userData.mats = {
+    grass,
+    grass2,
+    vine: vineMat,
+    straw: earMat,
+    flower: flowerWhite,
+    flowerYellow,
+  }
+
   // 万一以后改参数改超了预算，控制台能直接看到（不参与渲染）
   let tris = 0
   group.traverse((o) => {

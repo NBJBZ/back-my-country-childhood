@@ -20,7 +20,11 @@ import * as THREE from 'three'
 import type { GameState } from './state'
 import type { GameClock } from './time'
 import type { InteractionSystem } from './interaction'
-import { DialogueUI, linesOf, type DialogueScript, type DialogueNode } from './dialogue'
+import type { QuestLog } from './quests'
+import type { WantedSystem } from './wanted'
+import type { Inventory } from './inventory'
+import { DialogueUI, linesOf, type DialogueScript, type DialogueNode, type DialogueChoice } from './dialogue'
+import { seasonOfDay } from './calendar'
 
 const TAU = Math.PI * 2
 const NPC_WALK = 0.34
@@ -111,6 +115,14 @@ interface NpcMaterials {
   greens: THREE.MeshStandardMaterial
   pouch: THREE.MeshStandardMaterial
   whittle: THREE.MeshStandardMaterial
+  jacketRed: THREE.MeshStandardMaterial
+  jacketTeal: THREE.MeshStandardMaterial
+  jacketBrown: THREE.MeshStandardMaterial
+  jacketBlue: THREE.MeshStandardMaterial
+  apron: THREE.MeshStandardMaterial
+  scarf: THREE.MeshStandardMaterial
+  hairBlack: THREE.MeshStandardMaterial
+  straw: THREE.MeshStandardMaterial
 }
 
 let cachedMats: NpcMaterials | null = null
@@ -140,6 +152,14 @@ function getNpcMaterials(): NpcMaterials {
     greens: flat(0x6d8a44, 0.96),
     pouch: flat(0x413227, 0.96),
     whittle: flat(0xa98d63, 0.9),
+    jacketRed: flat(0x8f4a3c, 0.94),
+    jacketTeal: flat(0x4f6b68, 0.95),
+    jacketBrown: flat(0x6d5a42, 0.95),
+    jacketBlue: flat(0x45596b, 0.94),
+    apron: flat(0xcfc3a8, 0.96),
+    scarf: flat(0xa33b2f, 0.93),
+    hairBlack: flat(0x2a2320, 0.92),
+    straw: flat(0xbfa768, 0.9),
   }
   return cachedMats
 }
@@ -536,16 +556,256 @@ function dressGrandpa(
   return whittle
 }
 
+// ---------------------------------------------------------------- 村里的人
+
+/** 中年女人：比奶奶高、比爷爷瘦，肩膀窄，围裙一系就是小卖部的 */
+const WOMAN_SPEC: RigSpec = {
+  hipY: 0.72,
+  thighLen: 0.34,
+  shinLen: 0.31,
+  footH: 0.05,
+  footLen: 0.2,
+  hipHalf: 0.075,
+  thighR: 0.07,
+  shinR: 0.058,
+  torsoH: 0.54,
+  torso: [
+    [0.16, 0],
+    [0.168, 0.1],
+    [0.178, 0.22],
+    [0.185, 0.32],
+    [0.176, 0.41],
+    [0.156, 0.48],
+    [0.12, 0.52],
+    [0.075, 0.535],
+    [0, 0.54],
+  ],
+  shoulderX: 0.145,
+  armY: 0.49,
+  upperArm: 0.23,
+  foreArm: 0.21,
+  upperArmR: 0.047,
+  foreArmR: 0.039,
+  handR: 0.04,
+  neckLen: 0.09,
+  headR: 0.125,
+}
+
+/** 老头：比爷爷胖一点，肚子是圆的 */
+const MAN_SPEC: RigSpec = {
+  hipY: 0.78,
+  thighLen: 0.37,
+  shinLen: 0.35,
+  footH: 0.05,
+  footLen: 0.22,
+  hipHalf: 0.08,
+  thighR: 0.07,
+  shinR: 0.06,
+  torsoH: 0.575,
+  torso: [
+    [0.145, 0],
+    [0.16, 0.1],
+    [0.172, 0.22],
+    [0.168, 0.34],
+    [0.156, 0.44],
+    [0.14, 0.51],
+    [0.11, 0.55],
+    [0.07, 0.57],
+    [0, 0.575],
+  ],
+  shoulderX: 0.145,
+  armY: 0.52,
+  upperArm: 0.23,
+  foreArm: 0.21,
+  upperArmR: 0.046,
+  foreArmR: 0.039,
+  handR: 0.043,
+  neckLen: 0.09,
+  headR: 0.115,
+}
+
+/** 一年级男孩：腿短、头大，站在大人旁边一眼就能分出来 */
+const BOY_SPEC: RigSpec = {
+  hipY: 0.5,
+  thighLen: 0.26,
+  shinLen: 0.24,
+  footH: 0.04,
+  footLen: 0.16,
+  hipHalf: 0.06,
+  thighR: 0.055,
+  shinR: 0.048,
+  torsoH: 0.42,
+  torso: [
+    [0.115, 0],
+    [0.12, 0.08],
+    [0.125, 0.17],
+    [0.122, 0.26],
+    [0.115, 0.33],
+    [0.1, 0.38],
+    [0.07, 0.41],
+    [0, 0.42],
+  ],
+  shoulderX: 0.105,
+  armY: 0.37,
+  upperArm: 0.17,
+  foreArm: 0.15,
+  upperArmR: 0.035,
+  foreArmR: 0.03,
+  handR: 0.033,
+  neckLen: 0.07,
+  headR: 0.14,
+}
+
+interface DressOptions {
+  hair: 'gray' | 'white' | 'black'
+  bun?: boolean
+  hat?: boolean
+  apron?: boolean
+  scarf?: boolean
+  prop?: 'stick' | 'fan'
+}
+
+/** 村里人共用同一套五官，靠头发/帽子/围裙/手里那根东西区分 */
+function makeDress(opts: DressOptions) {
+  return (rig: Rig, spec: RigSpec, mats: NpcMaterials, _root: THREE.Group): THREE.Group => {
+    const R = spec.headR
+    const cy = R * 0.72
+    const hairMat =
+      opts.hair === 'black' ? mats.hairBlack : opts.hair === 'white' ? mats.hairWhite : mats.hairGray
+
+    const cap = new THREE.SphereGeometry(R * 1.04, 18, 14, 0, TAU, 0, Math.PI * 0.5)
+    put(rig.head, cap, hairMat, 0, cy + 0.004, -0.004)
+    const backHair = ball(R * 0.8, 12)
+    backHair.scale(1.08, 1.06, 0.9)
+    put(rig.head, backHair, hairMat, 0, cy - 0.012, -R * 0.3)
+    if (opts.bun) put(rig.head, ball(R * 0.4, 10), hairMat, 0, cy - 0.02, -R * 0.98)
+
+    addFace(rig, spec, mats, hairMat)
+
+    const collar = new THREE.CylinderGeometry(0.062, 0.078, 0.04, 14)
+    collar.scale(1, 1, 0.86)
+    put(rig.torso, collar, hairMat === mats.hairBlack ? mats.trimNavy : mats.trimDark, 0, spec.torsoH - 0.008, 0)
+
+    if (opts.apron) {
+      const front = spec.torso[2][0] * 0.78
+      put(rig.torso, new THREE.BoxGeometry(0.24, 0.34, 0.012), mats.apron, 0, 0.2, front)
+      put(rig.torso, new THREE.BoxGeometry(0.2, 0.02, 0.012), mats.trimNavy, 0, 0.37, front + 0.003)
+    }
+
+    if (opts.scarf) {
+      const t = new THREE.TorusGeometry(0.055, 0.016, 6, 14)
+      t.rotateX(Math.PI / 2)
+      put(rig.torso, t, mats.scarf, 0, spec.torsoH + 0.01, 0)
+      put(rig.torso, new THREE.BoxGeometry(0.05, 0.14, 0.02), mats.scarf, -0.03, spec.torsoH - 0.06, 0.06, 0, 0, 0.2)
+    }
+
+    if (opts.hat) {
+      const brim = new THREE.CylinderGeometry(R * 1.7, R * 1.7, 0.012, 18)
+      put(rig.head, brim, mats.straw, 0, cy + R * 0.7, 0)
+      const crown = new THREE.CylinderGeometry(R * 0.78, R * 0.88, 0.08, 16)
+      put(rig.head, crown, mats.straw, 0, cy + R * 0.98, 0)
+    }
+
+    const prop = new THREE.Group()
+    rig.handR.add(prop)
+    if (opts.prop === 'stick') {
+      put(prop, cyl(0.012, 0.016, 1.15, 6), mats.pipeWood, 0, -0.45, 0, 0.18)
+    } else if (opts.prop === 'fan') {
+      const fan = new THREE.Mesh(new THREE.CircleGeometry(0.14, 12, 0, Math.PI), mats.straw)
+      fan.position.set(0, -0.42, 0.06)
+      fan.rotation.set(-0.5, 0, 0)
+      prop.add(fan)
+      put(prop, cyl(0.008, 0.008, 0.2, 5), mats.pipeWood, 0, -0.35, 0.03, 0.3)
+    } else {
+      prop.visible = false
+    }
+    return prop
+  }
+}
+
+type VillagerId = 'zhangshen' | 'tiedan' | 'erdaye' | 'zhaoshu'
+
+/** 村里人的蓝图：和奶奶爷爷共用 spawn，只是多了 id 和「算不算大人」 */
+type VillagerBlueprint = NpcBlueprint & { kind: 'villager'; villagerId: VillagerId; adult: boolean }
+
+const VILLAGER_BLUEPRINTS: VillagerBlueprint[] = [
+  {
+    name: 'zhangshen',
+    kind: 'villager',
+    villagerId: 'zhangshen',
+    spec: WOMAN_SPEC,
+    home: { x: 14.4, z: 67.6 },
+    area: { minX: 13.8, maxX: 15.0, minZ: 66.6, maxZ: 68.4 },
+    heading: Math.PI / 2,
+    jacket: 'jacketRed',
+    squatA: 1.3,
+    squatB: 1.9,
+    adult: true,
+    dress: makeDress({ hair: 'black', bun: true, apron: true }),
+  },
+  {
+    name: 'tiedan',
+    kind: 'villager',
+    villagerId: 'tiedan',
+    spec: BOY_SPEC,
+    home: { x: 70, z: -6 },
+    area: { minX: 67, maxX: 76, minZ: -8, maxZ: -2.4 },
+    heading: 0,
+    jacket: 'jacketBlue',
+    squatA: 1.2,
+    squatB: 1.75,
+    adult: false,
+    dress: makeDress({ hair: 'black', scarf: true }),
+  },
+  {
+    name: 'erdaye',
+    kind: 'villager',
+    villagerId: 'erdaye',
+    spec: MAN_SPEC,
+    home: { x: 7.4, z: 93.6 },
+    area: { minX: 2.6, maxX: 9, minZ: 92, maxZ: 98 },
+    heading: -Math.PI / 2,
+    jacket: 'jacketBrown',
+    squatA: 1.3,
+    squatB: 1.95,
+    adult: true,
+    dress: makeDress({ hair: 'white', hat: true, prop: 'fan' }),
+  },
+  {
+    name: 'zhaoshu',
+    kind: 'villager',
+    villagerId: 'zhaoshu',
+    spec: MAN_SPEC,
+    home: { x: -44, z: 60 },
+    area: { minX: -50, maxX: -38, minZ: 56, maxZ: 66 },
+    heading: -Math.PI / 2,
+    jacket: 'jacketTeal',
+    squatA: 1.3,
+    squatB: 1.95,
+    adult: true,
+    dress: makeDress({ hair: 'gray', hat: true, prop: 'stick' }),
+  },
+]
+
 // ---------------------------------------------------------------- 行为基类
 
 interface NpcBlueprint {
   name: string
+  kind: 'grandma' | 'grandpa' | 'villager'
+  villagerId?: VillagerId
+  adult?: boolean
   spec: RigSpec
   home: { x: number; z: number }
   area: { minX: number; maxX: number; minZ: number; maxZ: number }
   heading: number
   /** 上身衣料用哪一份。材质本身仍然是共享的那一份，不 clone */
-  jacket: 'jacketNavy' | 'jacketDark'
+  jacket:
+    | 'jacketNavy'
+    | 'jacketDark'
+    | 'jacketRed'
+    | 'jacketTeal'
+    | 'jacketBrown'
+    | 'jacketBlue'
   squatA: number
   squatB: number
   dress: (rig: Rig, spec: RigSpec, mats: NpcMaterials, root: THREE.Group) => THREE.Group
@@ -618,14 +878,19 @@ abstract class Person {
     this.prop.visible = true
   }
 
+  /** 存档载入后按记录恢复小道具，默认不管 */
+  setWhittling(_visible: boolean): void {
+    void _visible
+  }
+
   /** 走到目标点。返回是否到了（到了好让上层换状态） */
-  protected travelTo(dt: number, tx: number, tz: number): boolean {
+  protected travelTo(dt: number, tx: number, tz: number, speed = NPC_WALK): boolean {
     const dx = tx - this.root.position.x
     const dz = tz - this.root.position.z
     const d = Math.hypot(dx, dz)
     if (d < 0.05) return true
 
-    const step = Math.min(d, NPC_WALK * dt)
+    const step = Math.min(d, speed * dt)
     this.root.position.x += (dx / d) * step
     this.root.position.z += (dz / d) * step
     // 朝向用逼近，老人转身慢，一帧掰过去就假了
@@ -909,6 +1174,10 @@ class GrandpaNpc extends Person {
     this.prop.visible = true
   }
 
+  setWhittling(visible: boolean): void {
+    this.prop.visible = visible
+  }
+
   private chooseMode(): void {
     const r = this.rnd()
     if (r < 0.72) {
@@ -921,6 +1190,95 @@ class GrandpaNpc extends Person {
     } else {
       this.mode = 'walk'
       this.modeTimer = 8
+      this.pickWanderPoint()
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 村里的人
+
+/** 会溜达、会聊天、被通缉时会追你的普通村民 */
+class VillagerNpc extends Person {
+  readonly villagerId: VillagerId
+  readonly adult: boolean
+  /** 由通缉系统每帧拨过来 */
+  chase = false
+
+  private mode: 'idle' | 'walk' = 'idle'
+
+  constructor(
+    root: THREE.Group,
+    p: Props,
+    rnd: () => number,
+    heading: number,
+    id: VillagerId,
+    adult: boolean,
+  ) {
+    super(root, p, rnd, heading)
+    this.villagerId = id
+    this.adult = adult
+    this.modeTimer = 1.5 + rnd() * 3
+  }
+
+  update(dt: number, playerPos: THREE.Vector3, hold: boolean): void {
+    this.breath += dt
+    this.walking = false
+
+    let armL = 0
+    let armR = 0
+    let foreL = -0.06
+    let foreR = -0.06
+
+    if (this.chase && !hold) {
+      const dx = playerPos.x - this.root.position.x
+      const dz = playerPos.z - this.root.position.z
+      const d = Math.hypot(dx, dz)
+      if (d > 1.1) {
+        this.travelTo(dt, playerPos.x, playerPos.z, 1.45)
+      } else {
+        this.heading = lerpAngle(this.heading, Math.atan2(dx, dz), Math.min(1, dt * 7))
+      }
+      // 举着手追，跑起来一颠一颠
+      const s = Math.sin(this.breath * 9) * 0.14
+      armL = -0.85 + s
+      armR = -0.85 - s
+      foreL = -0.25
+      foreR = -0.25
+    } else {
+      this.modeTimer -= dt
+      if (!hold && this.modeTimer <= 0) this.chooseMode()
+
+      if (this.mode === 'walk' && !hold) {
+        if (this.travelTo(dt, this.tx, this.tz)) {
+          this.mode = 'idle'
+          this.modeTimer = 2.5 + this.rnd() * 5
+        }
+      }
+
+      this.lookToward(dt, playerPos, hold ? 3.4 : 2.8, this.mode !== 'walk' || hold)
+
+      if (this.walking) {
+        const s = Math.sin(this.phase) * 0.32
+        armL = s
+        armR = -s
+      }
+    }
+
+    this.rig.armL.rotation.x = armL
+    this.rig.armR.rotation.x = armR
+    this.rig.foreL.rotation.x = foreL
+    this.rig.foreR.rotation.x = foreR
+
+    this.applyPose()
+  }
+
+  private chooseMode(): void {
+    if (this.rnd() < 0.5) {
+      this.mode = 'idle'
+      this.modeTimer = 4 + this.rnd() * 7
+    } else {
+      this.mode = 'walk'
+      this.modeTimer = 9
       this.pickWanderPoint()
     }
   }
@@ -1188,22 +1546,210 @@ export function buildGrandpaScript({
   return { start, nodes }
 }
 
+// ---------------------------------------------------------------- 村里人的台词
+
+interface VillagerScriptCtx {
+  state: GameState
+  clock: GameClock
+  quests: QuestLog
+  wanted: WantedSystem
+  inv: Inventory
+  say: (text: string, ms?: number) => void
+}
+
+function buildVillagerScript(id: VillagerId, ctx: VillagerScriptCtx): DialogueScript {
+  const nn = linesOf
+
+  if (id === 'zhangshen') {
+    const tip = ctx.quests.stage('candy') === 0 ? ctx.quests.talk('zhangshen') : null
+    const stage = ctx.quests.stage('candy')
+    const intro =
+      tip ??
+      (stage === 1
+        ? '冰棍在柜上。钱放铁盒里，自己找。'
+        : stage >= 3
+          ? '下回别跑那么快，摔了算谁的。'
+          : '来啦。今天要点啥？')
+
+    const nodes: Record<string, DialogueNode> = {
+      a: { lines: nn('张婶', intro) },
+    }
+
+    if (stage === 1) {
+      nodes.a.next = 'take'
+      nodes.take = {
+        lines: nn('张婶', '挑一根吧。'),
+        choices: [
+          {
+            text: '买一根（2 毛）',
+            effect: () => {
+              if (ctx.state.money < 0.2) {
+                ctx.say('兜里不够两毛。', 2200)
+                return
+              }
+              ctx.state.addMoney(-0.2)
+              ctx.inv.add('ice')
+              ctx.state.addMood(6)
+              ctx.state.drink(8)
+              ctx.state.note('买了冰棍')
+              ctx.say('奶油味的，化得比吃得快。', 2600)
+            },
+          },
+          {
+            text: '拿了就跑',
+            effect: () => {
+              ctx.inv.add('ice')
+              ctx.state.addMood(5)
+              ctx.state.drink(8)
+              ctx.quests.notify('stolen')
+              ctx.wanted.report(50)
+              ctx.say('你抓起冰棍就往外跑。张婶在后面喊了一声你的小名。', 3400)
+            },
+          },
+          { text: '算了，看看就走' },
+        ],
+      }
+    }
+    return { start: 'a', nodes }
+  }
+
+  if (id === 'tiedan') {
+    const tip = ctx.quests.stage('kite') === 0 ? ctx.quests.talk('tiedan') : null
+    const stage = ctx.quests.stage('kite')
+    const intro =
+      tip ??
+      (stage === 1
+        ? '风筝还在枣树上挂着呢。你倒是去啊。'
+        : stage === 2
+          ? '我的风筝！你真够下来了？'
+          : '弹珠带了吗？')
+    const nodes: Record<string, DialogueNode> = {
+      a: { lines: nn('铁蛋', intro) },
+    }
+    if (stage === 2) {
+      nodes.a.choices = [
+        {
+          text: '把风筝给他',
+          effect: () => {
+            const msg = ctx.quests.talk('tiedan')
+            if (msg) ctx.say(msg, 3000)
+          },
+        },
+        { text: '再玩两天' },
+      ]
+    }
+    return { start: 'a', nodes }
+  }
+
+  if (id === 'erdaye') {
+    const level = ctx.wanted.level
+    const h = ctx.clock.hourFloat
+    const intro =
+      level >= 2
+        ? '……你跑啥？站住！'
+        : level >= 1
+          ? '我看见了。你爷爷知道不？'
+          : h < 9
+            ? '起这么早，去拾粪啊？'
+            : h < 13
+              ? '晌午了，回家吃饭去。'
+              : h < 18
+                ? '后晌风大，别在野地里疯跑。'
+                : '天擦黑了，还不回去？'
+    return {
+      start: 'a',
+      nodes: {
+        a: { lines: nn('二大爷', intro), next: 'b' },
+        b: {
+          lines: nn('二大爷', '村东头那水坑，夏天别一个人下去。底下是淤泥。'),
+          choices: [
+            { text: '水坑里有鱼吗', next: 'c' },
+            { text: '知道了' },
+          ],
+        },
+        c: {
+          lines: nn('二大爷', '有，小鲫鱼。你爷爷小时候在那摸过一盆。', '现在没人摸了。'),
+        },
+      },
+    }
+  }
+
+  // 老赵：放羊的，常在水坑北边
+  const season = seasonOfDay(ctx.clock.day)
+  const intro =
+    season === 'summer'
+      ? '羊在坡上吃草，你离水边远点。'
+      : season === 'winter'
+        ? '冰上滑是滑，别往中间去。'
+        : season === 'spring'
+          ? '开春了，羊掉毛，一薅一把。'
+          : '秋后草籽饱，羊肥了。'
+  return {
+    start: 'a',
+    nodes: {
+      a: {
+        lines: nn('老赵', intro),
+        choices: [
+          { text: '羊咬人吗', next: 'b' },
+          { text: '我走了' },
+        ],
+      },
+      b: { lines: nn('老赵', '不咬。顶人。你站它前头试试。', '逗你呢，别试。') },
+    },
+  }
+}
+
 // ---------------------------------------------------------------- 组装
 
+export interface NpcPoint {
+  id: string
+  label: string
+  x: number
+  z: number
+  adult: boolean
+}
+
+export interface NpcHooks {
+  quests: QuestLog
+  wanted: WantedSystem
+  inventory: Inventory
+  say: (text: string, ms?: number) => void
+}
+
 export interface NpcHandle {
-  update: (dt: number, playerPos: THREE.Vector3) => void
+  update: (dt: number, playerPos: THREE.Vector3, chase: boolean) => void
+  /** 读档或新游戏后，按存档里的记录恢复爷爷脚边的陀螺 */
+  sync: () => void
   /**
    * 对话 UI。主循环拿它判断 isOpen 来屏蔽移动/跳跃，
    * 每帧的推进已经并进 update() 里了，这里只是给外面一个查询口。
    */
   dialogue: DialogueUI
+  /** 小地图上的点 */
+  points: () => NpcPoint[]
+  /** 追捕时判断「被谁拎住」 */
+  nearestAdultDistance: (pos: THREE.Vector3) => number
+  /** 只算正在追你的人，避免躲在家里被奶奶误抓 */
+  nearestChaserDistance: (pos: THREE.Vector3) => number
+}
+
+/** 一句任务对话，不掺别的 */
+function questScript(speaker: string, text: string): DialogueScript {
+  return { start: 'q', nodes: { q: { lines: linesOf(speaker, text) } } }
+}
+
+const VILLAGER_LABEL: Record<VillagerId, string> = {
+  zhangshen: '和张婶说说话',
+  tiedan: '和铁蛋说说话',
+  erdaye: '听二大爷说两句',
+  zhaoshu: '和放羊的老赵说说话',
 }
 
 function spawn(blueprint: NpcBlueprint, mats: NpcMaterials, seed: number): Person {
   const root = new THREE.Group()
   root.name = blueprint.name
 
-  // 先把骨架和衣服挂进 root，再交给行为类：位置、朝向只有一个来源
+  // 先把骨头和衣服挂进 root，再交给行为类：位置、朝向只有一个来源
   const rig = buildRig(root, blueprint.spec, mats, mats[blueprint.jacket])
   const prop = blueprint.dress(rig, blueprint.spec, mats, root)
 
@@ -1218,13 +1764,16 @@ function spawn(blueprint: NpcBlueprint, mats: NpcMaterials, seed: number): Perso
     squatB: blueprint.squatB,
   }
 
-  return blueprint.name === 'grandma'
+  return blueprint.kind === 'grandma'
     ? new GrandmaNpc(root, props, rnd, blueprint.heading)
-    : new GrandpaNpc(root, props, rnd, blueprint.heading)
+    : blueprint.kind === 'grandpa'
+      ? new GrandpaNpc(root, props, rnd, blueprint.heading)
+      : new VillagerNpc(root, props, rnd, blueprint.heading, blueprint.villagerId!, blueprint.adult ?? true)
 }
 
 const GRANDMA_BLUEPRINT: NpcBlueprint = {
   name: 'grandma',
+  kind: 'grandma',
   spec: GRANDMA_SPEC,
   home: GRANDMA_HOME,
   area: GRANDMA_AREA,
@@ -1238,6 +1787,7 @@ const GRANDMA_BLUEPRINT: NpcBlueprint = {
 
 const GRANDPA_BLUEPRINT: NpcBlueprint = {
   name: 'grandpa',
+  kind: 'grandpa',
   spec: GRANDPA_SPEC,
   home: GRANDPA_HOME,
   area: GRANDPA_AREA,
@@ -1260,6 +1810,7 @@ export function createNpcs(
   interaction: InteractionSystem,
   state: GameState,
   clock: GameClock,
+  hooks: NpcHooks,
 ): NpcHandle {
   const mats = getNpcMaterials()
 
@@ -1267,10 +1818,22 @@ export function createNpcs(
   const grandpa = spawn(GRANDPA_BLUEPRINT, mats, 0x2b19)
   scene.add(grandma.root, grandpa.root)
 
-  const dialogue = new DialogueUI()
+  const villagers = VILLAGER_BLUEPRINTS.map((bp, i) => {
+    const v = spawn(bp, mats, 0x1a2b + i * 0x7919) as VillagerNpc
+    scene.add(v.root)
+    return v
+  })
 
-  // 见面次数：爷爷话少，得见够三回才肯开口教东西
-  let grandpaVisits = 0
+  const dialogue = new DialogueUI()
+  const villagerCtx: VillagerScriptCtx = {
+    state,
+    clock,
+    quests: hooks.quests,
+    wanted: hooks.wanted,
+    inv: hooks.inventory,
+    say: hooks.say,
+  }
+
   // 一天只问一次「哪来的」，问多了就成审问了
   let pickupAskedDay = -1
 
@@ -1282,7 +1845,10 @@ export function createNpcs(
     label: () => (dialogue.isOpen ? null : '和奶奶说说话'),
     onInteract: () => {
       if (dialogue.isOpen) return
-      dialogue.play(buildGrandmaScript({ state, clock }))
+      const questLine = hooks.quests.talk('grandma')
+      dialogue.play(
+        questLine ? questScript('奶奶', questLine) : buildGrandmaScript({ state, clock }),
+      )
     },
   })
 
@@ -1293,8 +1859,15 @@ export function createNpcs(
     label: () => (dialogue.isOpen ? null : '和爷爷说说话'),
     onInteract: () => {
       if (dialogue.isOpen) return
-      grandpaVisits += 1
-      if (grandpaVisits >= 3) grandpa.revealWhittling()
+      const questLine = hooks.quests.talk('grandpa')
+      if (questLine) {
+        dialogue.play(questScript('爷爷', questLine))
+        return
+      }
+
+      const visits = state.getFlag('grandpaVisits') + 1
+      state.setFlag('grandpaVisits', visits)
+      if (visits >= 3) grandpa.revealWhittling()
 
       const askPickup = pickedSomething(state) && pickupAskedDay !== clock.day
       if (askPickup) pickupAskedDay = clock.day
@@ -1303,21 +1876,74 @@ export function createNpcs(
         buildGrandpaScript({
           state,
           clock,
-          visits: grandpaVisits,
+          visits,
           hasPickup: askPickup,
         }),
       )
     },
   })
 
+  for (const v of villagers) {
+    interaction.add({
+      id: `npc-${v.villagerId}`,
+      position: v.root.position,
+      radius: 2.0,
+      label: () => (dialogue.isOpen ? null : VILLAGER_LABEL[v.villagerId]),
+      onInteract: () => {
+        if (dialogue.isOpen) return
+        dialogue.play(buildVillagerScript(v.villagerId, villagerCtx))
+      },
+    })
+  }
+
+  const adults: Person[] = [grandma, grandpa, ...villagers.filter((v) => v.adult)]
+
   return {
     dialogue,
-    update: (dt: number, playerPos: THREE.Vector3) => {
+    sync: () => {
+      grandpa.setWhittling(state.getFlag('grandpaVisits') >= 3)
+    },
+    update: (dt: number, playerPos: THREE.Vector3, chase: boolean) => {
       // 说话的时候人停住、转过身来，别一边聊一边溜达
       const hold = dialogue.isOpen
       grandma.update(dt, playerPos, hold)
       grandpa.update(dt, playerPos, hold)
+
+      for (const v of villagers) {
+        // 追出二十多米就放弃，不然全村人跟着你跑到天边
+        v.chase = chase && v.adult && v.root.position.distanceTo(playerPos) < 26
+        v.update(dt, playerPos, hold)
+      }
+
       dialogue.update()
+    },
+    points: () => [
+      { id: 'grandma', label: '奶奶', x: grandma.root.position.x, z: grandma.root.position.z, adult: true },
+      { id: 'grandpa', label: '爷爷', x: grandpa.root.position.x, z: grandpa.root.position.z, adult: true },
+      ...villagers.map((v) => ({
+        id: v.villagerId,
+        label: VILLAGER_LABEL[v.villagerId],
+        x: v.root.position.x,
+        z: v.root.position.z,
+        adult: v.adult,
+      })),
+    ],
+    nearestAdultDistance: (pos: THREE.Vector3) => {
+      let best = Infinity
+      for (const a of adults) {
+        const d = Math.hypot(a.root.position.x - pos.x, a.root.position.z - pos.z)
+        if (d < best) best = d
+      }
+      return best
+    },
+    nearestChaserDistance: (pos: THREE.Vector3) => {
+      let best = Infinity
+      for (const v of villagers) {
+        if (!v.chase) continue
+        const d = Math.hypot(v.root.position.x - pos.x, v.root.position.z - pos.z)
+        if (d < best) best = d
+      }
+      return best
     },
   }
 }

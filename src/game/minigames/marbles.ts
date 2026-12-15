@@ -76,12 +76,15 @@ export function playMarbles(stake = 1): Promise<MarblesResult> {
     // ---------------- DOM ----------------
     const dpr = Math.min(window.devicePixelRatio || 1, 2) // 3x 屏上没必要白烧一倍像素
 
+    // 手机横屏时 720 宽塞不下，整块等比缩到可用空间里（指针坐标按 rect 换算，缩放后依然准）
+    const fit = Math.min(1, (window.innerWidth - 20) / W, (window.innerHeight - 20) / H)
+
     const container = document.createElement('div')
     container.style.cssText = [
       'position:fixed',
       'left:50%',
       'top:50%',
-      'transform:translate(-50%,-50%)',
+      `transform:translate(-50%,-50%) scale(${fit.toFixed(3)})`,
       'z-index:9999',
       'background:rgba(24,20,16,0.82)',
       'border:1px solid rgba(240,230,210,0.18)',

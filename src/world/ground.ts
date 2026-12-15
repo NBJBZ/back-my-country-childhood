@@ -90,5 +90,8 @@ export function buildGround(): THREE.Group {
   const groveMat = new THREE.MeshStandardMaterial({ color: 0x6b6a4a, roughness: 1 })
   g.add(strip(grove.w, grove.d, groveMat, 0.003, grove.x, grove.z))
 
+  // 换季时田和树林的颜色要跟着变，把材质暴露给主循环
+  g.userData.mats = { wheat: wheatMat, corn: cornMat, grove: groveMat }
+
   return g
 }

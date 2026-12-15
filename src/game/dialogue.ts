@@ -100,6 +100,7 @@ const CSS = `
 }
 /* 说话时把 HUD 和「点击开始」让出去，画面只留对话和院子 */
 body.wafang-dialogue-open #hud,
+body.wafang-dialogue-open #money,
 body.wafang-dialogue-open #hint { opacity: 0 !important; }
 `
 

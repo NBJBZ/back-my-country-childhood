@@ -5,15 +5,36 @@
  * 时间只在玩家行动时流逝——这是设计里定死的：站在院里发呆，钟不走。
  */
 
+import { YEAR_DAYS } from './calendar'
+
 export type Phase = 'dawn' | 'morning' | 'noon' | 'afternoon' | 'dusk' | 'night'
 
 export class GameClock {
   /** 0 ~ 1440 分钟 */
   minutes = 6 * 60 + 20
+  /** 这一年里的第几天（1 ~ YEAR_DAYS） */
   day = 1
+  /** 第几年。一年过完自动进下一年，日历重新从腊月走 */
+  year = 1
   /** 一整天对应多少真实秒 */
   dayLengthSeconds = 840
   paused = false
+
+  reset() {
+    this.minutes = 6 * 60 + 20
+    this.day = 1
+    this.year = 1
+    this.paused = false
+  }
+
+  /** 进到下一天；第 YEAR_DAYS 天过完就翻年 */
+  private nextDay() {
+    this.day++
+    if (this.day > YEAR_DAYS) {
+      this.day = 1
+      this.year++
+    }
+  }
 
   advance(dtReal: number) {
     if (this.paused) return
@@ -21,7 +42,7 @@ export class GameClock {
     this.minutes += gameMinutes
     while (this.minutes >= 1440) {
       this.minutes -= 1440
-      this.day++
+      this.nextDay()
     }
   }
 
@@ -58,7 +79,7 @@ export class GameClock {
 
   /** 睡一觉到第二天早上 */
   sleepTo(hour = 6, minute = 20) {
-    this.day++
+    this.nextDay()
     this.minutes = hour * 60 + minute
   }
 }
